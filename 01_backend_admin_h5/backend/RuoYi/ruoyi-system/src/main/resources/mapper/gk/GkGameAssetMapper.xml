@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.GkGameAssetMapper">
+    <resultMap id="GkGameAssetResult" type="com.ruoyi.system.domain.GkGameAsset">
+        <result property="assetId" column="asset_id"/>
+        <result property="gameId" column="game_id"/>
+        <result property="assetType" column="asset_type"/>
+        <result property="assetUrl" column="asset_url"/>
+        <result property="sortOrder" column="sort_order"/>
+        <result property="isPrimary" column="is_primary"/>
+        <result property="sourceSiteId" column="source_site_id"/>
+        <result property="sourceUrl" column="source_url"/>
+        <result property="status" column="status"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <insert id="insertGameAsset" parameterType="com.ruoyi.system.domain.GkGameAsset" useGeneratedKeys="true" keyProperty="assetId">
+        insert into gk_game_asset
+        (game_id, asset_type, asset_url, sort_order, is_primary, source_site_id, source_url, status,
+         create_by, create_time, update_by, update_time, remark)
+        values
+        (#{gameId}, #{assetType}, #{assetUrl}, #{sortOrder}, #{isPrimary}, #{sourceSiteId}, #{sourceUrl}, #{status},
+         #{createBy}, sysdate(), #{updateBy}, sysdate(), #{remark})
+    </insert>
+
+    <select id="selectGameAssetByGameIdAndType" resultMap="GkGameAssetResult">
+        select asset_id, game_id, asset_type, asset_url, sort_order, is_primary, source_site_id, source_url,
+               status, create_by, create_time, update_by, update_time, remark
+        from gk_game_asset
+        where game_id = #{param1}
+          and asset_type = #{param2}
+        order by sort_order asc, asset_id asc
+    </select>
+
+    <delete id="deleteGameAssetByGameIdAndType">
+        delete from gk_game_asset where game_id = #{param1} and asset_type = #{param2}
+    </delete>
+
+    <delete id="deleteGameAssetByGameId" parameterType="Long">
+        delete from gk_game_asset where game_id = #{gameId}
+    </delete>
+</mapper>

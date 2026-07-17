@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:include="include :: header('&#x65B0;&#x589E;&#x6E38;&#x620F;')" />
+</head>
+<body class="white-bg">
+<div class="wrapper wrapper-content animated fadeInRight ibox-content">
+    <form class="form-horizontal m" id="form-game-add">
+        <div class="form-group">
+            <label class="col-sm-3 control-label is-required">&#x65B0;&#x589E;&#x65B9;&#x5F0F;&#xFF1A;</label>
+            <div class="col-sm-8">
+                <select name="sourceType" id="sourceType" class="form-control">
+                    <option value="manual_autofill">&#x65B9;&#x5F0F;&#x4E00;&#xFF1A;&#x540D;&#x79F0; + &#x4E0B;&#x8F7D;&#x94FE;&#x63A5;&#x81EA;&#x52A8;&#x8865;&#x5168;</option>
+                    <option value="site_scrape">&#x65B9;&#x5F0F;&#x4E8C;&#xFF1A;&#x4ECE;&#x5DF2;&#x6536;&#x5F55;&#x91C7;&#x96C6;&#x7F51;&#x7AD9;&#x65B0;&#x589E;</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x6E38;&#x620F;&#x540D;&#x79F0;&#xFF1A;</label>
+            <div class="col-sm-8">
+                <input name="gameName" id="gameName" class="form-control" type="text"
+                       placeholder="&#x65B9;&#x5F0F;&#x4E00;&#x5EFA;&#x8BAE;&#x5FC5;&#x586B;&#xFF1B;&#x65B9;&#x5F0F;&#x4E8C;&#x53EF;&#x586B;&#x5199;&#x4EE5;&#x8F85;&#x52A9;&#x5339;&#x914D;">
+            </div>
+        </div>
+
+        <div id="manual-autofill-block">
+            <div class="form-group">
+                <label class="col-sm-3 control-label is-required">&#x4E0B;&#x8F7D;&#x94FE;&#x63A5;&#xFF1A;</label>
+                <div class="col-sm-8">
+                    <input name="primaryDownloadUrl" id="primaryDownloadUrl" class="form-control" type="text"
+                           placeholder="&#x7B2C;&#x4E09;&#x65B9;&#x7F51;&#x76D8;&#x4E0B;&#x8F7D;&#x94FE;&#x63A5;">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-sm-3 control-label">&#x63D0;&#x53D6;&#x7801;&#xFF1A;</label>
+                <div class="col-sm-8"><input name="primaryExtractCode" class="form-control" type="text"></div>
+            </div>
+        </div>
+
+        <div id="site-scrape-block" style="display:none;">
+            <div class="form-group">
+                <label class="col-sm-3 control-label is-required">&#x91C7;&#x96C6;&#x7AD9;&#x70B9;&#xFF1A;</label>
+                <div class="col-sm-8">
+                    <select name="sourceSiteId" id="sourceSiteId" class="form-control">
+                        <option value="">&#x8BF7;&#x9009;&#x62E9;&#x7AD9;&#x70B9;</option>
+                        <option th:each="item : ${sourceSites}" th:value="${item.sourceSiteId}" th:text="${item.siteName}"></option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-sm-3 control-label is-required">&#x7AD9;&#x70B9;&#x8BE6;&#x60C5;&#x94FE;&#x63A5;&#xFF1A;</label>
+                <div class="col-sm-8">
+                    <input name="sourceUrl" id="sourceUrl" class="form-control" type="text"
+                           placeholder="&#x8BF7;&#x76F4;&#x63A5;&#x7C98;&#x8D34;&#x5DF2;&#x6536;&#x5F55;&#x7AD9;&#x70B9;&#x7684;&#x6E38;&#x620F;&#x8BE6;&#x60C5;&#x9875;&#x94FE;&#x63A5;">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-sm-3 control-label">&#x91C7;&#x96C6;&#x5173;&#x952E;&#x5B57;&#xFF1A;</label>
+                <div class="col-sm-8">
+                    <input name="sourceKeyword" class="form-control" type="text"
+                           placeholder="&#x53EF;&#x586B;&#x6E38;&#x620F;&#x522B;&#x540D;&#x6216;&#x641C;&#x7D22;&#x5173;&#x952E;&#x5B57;">
+                </div>
+            </div>
+        </div>
+
+        <div class="hr-line-dashed"></div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x4E3B;&#x5206;&#x7C7B;&#xFF1A;</label>
+            <div class="col-sm-8">
+                <select name="primaryCategoryId" class="form-control">
+                    <option value="">&#x8BF7;&#x9009;&#x62E9;&#x5206;&#x7C7B;</option>
+                    <option th:each="item : ${categories}" th:value="${item.categoryId}" th:text="${item.categoryName}"></option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x526F;&#x6807;&#x9898;&#xFF1A;</label>
+            <div class="col-sm-8"><input name="subName" class="form-control" type="text"></div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x6E38;&#x620F;&#x7C7B;&#x578B;&#xFF1A;</label>
+            <div class="col-sm-8">
+                <input name="gameTypeText" class="form-control" type="text" placeholder="&#x4F8B;&#x5982;&#xFF1A;ACT / RPG / AVG / SLG">
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x6E38;&#x620F;&#x8BC4;&#x5206;&#xFF1A;</label>
+            <div class="col-sm-8">
+                <input name="scoreValue" class="form-control" type="number" step="0.1" min="0" max="10" placeholder="0-10">
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x5F00;&#x53D1;&#x5546;&#xFF1A;</label>
+            <div class="col-sm-8"><input name="developerName" class="form-control" type="text"></div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x53D1;&#x884C;&#x5546;&#xFF1A;</label>
+            <div class="col-sm-8"><input name="publisherName" class="form-control" type="text"></div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x5E73;&#x53F0;&#xFF1A;</label>
+            <div class="col-sm-8">
+                <input name="platformText" class="form-control" type="text" placeholder="Windows / Android / &#x591A;&#x5E73;&#x53F0;">
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x8BED;&#x8A00;&#xFF1A;</label>
+            <div class="col-sm-8">
+                <input name="languageText" class="form-control" type="text" placeholder="&#x7B80;&#x4E2D; / &#x65E5;&#x6587; / &#x591A;&#x8BED;&#x8A00;">
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x53D1;&#x884C;&#x5E74;&#x4EFD;&#xFF1A;</label>
+            <div class="col-sm-8"><input name="publishYear" class="form-control" type="text"></div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x5C01;&#x9762;&#x56FE;&#x5730;&#x5740;&#xFF1A;</label>
+            <div class="col-sm-8"><input name="coverUrl" class="form-control" type="text"></div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x6E38;&#x620F;&#x56FE;&#x6807;&#x5730;&#x5740;&#xFF1A;</label>
+            <div class="col-sm-8"><input name="iconUrl" class="form-control" type="text"></div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x622A;&#x56FE;&#x5730;&#x5740;&#xFF1A;</label>
+            <div class="col-sm-8">
+                <textarea name="screenshotUrlsText" class="form-control" rows="4"
+                          placeholder="&#x6BCF;&#x884C;&#x4E00;&#x5F20;&#x622A;&#x56FE;&#x5730;&#x5740;"></textarea>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x6807;&#x7B7E;&#xFF1A;</label>
+            <div class="col-sm-8">
+                <input name="tagText" class="form-control" type="text" placeholder="&#x7528;&#x9017;&#x53F7;&#x5206;&#x9694;">
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x6E38;&#x620F;&#x7B80;&#x4ECB;&#xFF1A;</label>
+            <div class="col-sm-8"><input name="summary" class="form-control" type="text"></div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x8BE6;&#x7EC6;&#x4ECB;&#x7ECD;&#xFF1A;</label>
+            <div class="col-sm-8"><textarea name="description" class="form-control" rows="6"></textarea></div>
+        </div>
+
+        <div class="hr-line-dashed"></div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x521D;&#x59CB;&#x7248;&#x672C;&#x540D;&#x79F0;&#xFF1A;</label>
+            <div class="col-sm-8"><input name="initialVersionName" class="form-control" type="text" placeholder="&#x4F8B;&#x5982;&#xFF1A;v1.0.0"></div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x521D;&#x59CB;&#x7248;&#x672C;&#x53F7;&#xFF1A;</label>
+            <div class="col-sm-8"><input name="initialVersionCode" class="form-control" type="text"></div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x6E38;&#x620F;&#x5927;&#x5C0F;&#xFF1A;</label>
+            <div class="col-sm-8"><input name="initialFileSizeText" class="form-control" type="text" placeholder="&#x4F8B;&#x5982;&#xFF1A;8.6GB"></div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x4E0B;&#x8F7D;&#x7B56;&#x7565;&#xFF1A;</label>
+            <div class="col-sm-8">
+                <select name="initialDownloadPolicyId" class="form-control">
+                    <option value="">&#x8BF7;&#x9009;&#x62E9;&#x7B56;&#x7565;</option>
+                    <option th:each="item : ${policies}" th:value="${item.policyId}" th:text="${item.policyName}"></option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x4E0B;&#x8F7D;&#x63D0;&#x4F9B;&#x65B9;&#xFF1A;</label>
+            <div class="col-sm-8">
+                <input name="primaryDownloadProvider" class="form-control" type="text" placeholder="&#x9ED8;&#x8BA4;&#xFF1A;&#x7B2C;&#x4E09;&#x65B9;&#x7F51;&#x76D8;">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x8865;&#x5168;&#x72B6;&#x6001;&#xFF1A;</label>
+            <div class="col-sm-8">
+                <select name="autoFillStatus" class="form-control">
+                    <option value="pending">&#x5F85;&#x8865;&#x5168;</option>
+                    <option value="draft">&#x8349;&#x7A3F;</option>
+                    <option value="scraped">&#x5DF2;&#x91C7;&#x96C6;</option>
+                    <option value="pending_confirm">&#x5F85;&#x786E;&#x8BA4;</option>
+                    <option value="confirmed">&#x5DF2;&#x786E;&#x8BA4;</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x53D1;&#x5E03;&#x72B6;&#x6001;&#xFF1A;</label>
+            <div class="col-sm-8">
+                <select name="publishStatus" class="form-control">
+                    <option value="draft">&#x8349;&#x7A3F;</option>
+                    <option value="pending">&#x5F85;&#x53D1;&#x5E03;</option>
+                    <option value="published">&#x5DF2;&#x4E0A;&#x67B6;</option>
+                    <option value="offline">&#x5DF2;&#x4E0B;&#x67B6;</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x63A8;&#x8350;&#x72B6;&#x6001;&#xFF1A;</label>
+            <div class="col-sm-8">
+                <select name="recommendStatus" class="form-control">
+                    <option value="0">&#x5426;</option>
+                    <option value="1">&#x662F;</option>
+                </select>
+            </div>
+        </div>
+    </form>
+</div>
+<th:block th:include="include :: footer" />
+<script>
+    var prefix = ctx + "gk/game";
+    $("#form-game-add").validate({ focusCleanup: true });
+
+    function toggleSourceBlocks() {
+        var value = $("#sourceType").val();
+        var isSiteScrape = value === "site_scrape";
+        $("#site-scrape-block").toggle(isSiteScrape);
+        $("#manual-autofill-block").toggle(!isSiteScrape);
+        $("#primaryDownloadUrl").prop("required", !isSiteScrape);
+        $("#gameName").prop("required", !isSiteScrape);
+        $("#sourceSiteId").prop("required", isSiteScrape);
+        $("#sourceUrl").prop("required", isSiteScrape);
+    }
+
+    $("#sourceType").on("change", toggleSourceBlocks);
+    $(function() {
+        toggleSourceBlocks();
+    });
+
+    function submitHandler() {
+        if ($.validate.form()) {
+            $.operate.save(prefix + "/add", $("#form-game-add").serialize());
+        }
+    }
+</script>
+</body>
+</html>

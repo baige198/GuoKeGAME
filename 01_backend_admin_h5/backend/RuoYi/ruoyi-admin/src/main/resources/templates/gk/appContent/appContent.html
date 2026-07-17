@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org" xmlns:shiro="http://www.pollix.at/thymeleaf/shiro">
+<head>
+    <th:block th:include="include :: header('APP内容管理')" />
+</head>
+<body class="gray-bg">
+<div class="container-div">
+    <div class="row">
+        <div class="col-sm-12 search-collapse">
+            <form id="app-content-form">
+                <div class="select-list">
+                    <ul>
+                        <li>名称：<input type="text" name="contentName"/></li>
+                        <li>类型：
+                            <select name="contentType">
+                                <option value="">全部</option>
+                                <option value="mobile_game">手机游戏</option>
+                                <option value="mobile_app">手机软件</option>
+                            </select>
+                        </li>
+                        <li>状态：
+                            <select name="publishStatus">
+                                <option value="">全部</option>
+                                <option value="published">已发布</option>
+                                <option value="draft">草稿</option>
+                                <option value="offline">已下架</option>
+                            </select>
+                        </li>
+                        <li>来源：<input type="text" name="sourceSite" placeholder="87g / doyo / wankr"/></li>
+                        <li>
+                            <a class="btn btn-primary btn-rounded btn-sm" onclick="$.table.search()"><i class="fa fa-search"></i>&nbsp;搜索</a>
+                            <a class="btn btn-warning btn-rounded btn-sm" onclick="$.form.reset()"><i class="fa fa-refresh"></i>&nbsp;重置</a>
+                        </li>
+                    </ul>
+                </div>
+            </form>
+        </div>
+        <div class="btn-group-sm" id="toolbar" role="group">
+            <a class="btn btn-success" onclick="$.operate.add()" shiro:hasPermission="gk:appContent:add"><i class="fa fa-plus"></i> 新增</a>
+            <a class="btn btn-primary single disabled" onclick="$.operate.edit()" shiro:hasPermission="gk:appContent:edit"><i class="fa fa-edit"></i> 修改</a>
+            <a class="btn btn-danger multiple disabled" onclick="$.operate.removeAll()" shiro:hasPermission="gk:appContent:remove"><i class="fa fa-remove"></i> 删除</a>
+            <a class="btn btn-info" onclick="window.location.href = ctx + 'gk/appScrape'" shiro:hasPermission="gk:appScrape:view"><i class="fa fa-cloud-download"></i> APP采集</a>
+            <a class="btn btn-warning" onclick="window.location.href = ctx + 'gk/appScrape/tasks'" shiro:hasPermission="gk:appScrape:view"><i class="fa fa-history"></i> 采集任务记录</a>
+        </div>
+        <div class="col-sm-12 select-table table-striped">
+            <table id="bootstrap-table"></table>
+        </div>
+    </div>
+</div>
+<th:block th:include="include :: footer" />
+<script th:inline="javascript">
+    var editFlag = [[${@permission.hasPermi('gk:appContent:edit')}]];
+    var removeFlag = [[${@permission.hasPermi('gk:appContent:remove')}]];
+    var prefix = ctx + "gk/appContent";
+    function statusLabel(value) {
+        if (value === "published") return '<span class="label label-primary">已发布</span>';
+        if (value === "offline") return '<span class="label label-default">已下架</span>';
+        return '<span class="label label-warning">草稿</span>';
+    }
+    $(function() {
+        $.table.init({
+            url: prefix + "/list",
+            createUrl: prefix + "/add",
+            updateUrl: prefix + "/edit/{id}",
+            removeUrl: prefix + "/remove",
+            modalName: "APP内容",
+            uniqueId: "content_id",
+            columns: [{
+                checkbox: true
+            }, {
+                field: "content_id",
+                title: "ID"
+            }, {
+                field: "content_name",
+                title: "名称"
+            }, {
+                field: "content_type",
+                title: "类型",
+                formatter: function(value) { return value === "mobile_app" ? "手机软件" : "手机游戏"; }
+            }, {
+                field: "category_name",
+                title: "分类"
+            }, {
+                field: "file_size_text",
+                title: "大小"
+            }, {
+                field: "apk_download_url",
+                title: "APK直链",
+                formatter: function(value) { return value ? '<span class="label label-primary">已配置</span>' : '<span class="label label-warning">缺失</span>'; }
+            }, {
+                field: "download_count",
+                title: "下载"
+            }, {
+                field: "view_count",
+                title: "浏览"
+            }, {
+                field: "publish_status",
+                title: "状态",
+                formatter: statusLabel
+            }, {
+                field: "source_site",
+                title: "来源"
+            }, {
+                title: "操作",
+                align: "center",
+                formatter: function(value, row) {
+                    var actions = [];
+                    actions.push('<a class="btn btn-success btn-xs ' + editFlag + '" href="javascript:void(0)" onclick="$.operate.edit(\'' + row.content_id + '\')"><i class="fa fa-edit"></i>编辑</a> ');
+                    actions.push('<a class="btn btn-danger btn-xs ' + removeFlag + '" href="javascript:void(0)" onclick="$.operate.remove(\'' + row.content_id + '\')"><i class="fa fa-remove"></i>删除</a>');
+                    return actions.join("");
+                }
+            }]
+        });
+    });
+</script>
+</body>
+</html>

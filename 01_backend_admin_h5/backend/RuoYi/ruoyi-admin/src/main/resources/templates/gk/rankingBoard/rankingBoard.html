@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org" xmlns:shiro="http://www.pollix.at/thymeleaf/shiro">
+<head>
+    <th:block th:include="include :: header('Ranking Boards')" />
+</head>
+<body class="gray-bg">
+<div class="container-div">
+    <div class="row">
+        <div class="col-sm-12 search-collapse">
+            <form id="ranking-board-form">
+                <div class="select-list">
+                    <ul>
+                        <li>Board Name: <input type="text" name="boardName"/></li>
+                        <li>Board Type: <input type="text" name="boardType"/></li>
+                        <li>
+                            Status:
+                            <select name="status">
+                                <option value="">All</option>
+                                <option value="0">Enabled</option>
+                                <option value="1">Disabled</option>
+                            </select>
+                        </li>
+                        <li>
+                            <a class="btn btn-primary btn-rounded btn-sm" onclick="$.table.search()"><i class="fa fa-search"></i>&nbsp;Search</a>
+                            <a class="btn btn-warning btn-rounded btn-sm" onclick="$.form.reset()"><i class="fa fa-refresh"></i>&nbsp;Reset</a>
+                        </li>
+                    </ul>
+                </div>
+            </form>
+        </div>
+        <div class="btn-group-sm" id="toolbar" role="group">
+            <a class="btn btn-success" onclick="$.operate.add()" shiro:hasPermission="gk:rankingBoard:add"><i class="fa fa-plus"></i> Add Board</a>
+            <a class="btn btn-primary single disabled" onclick="$.operate.edit()" shiro:hasPermission="gk:rankingBoard:edit"><i class="fa fa-edit"></i> Edit Board</a>
+            <a class="btn btn-danger multiple disabled" onclick="$.operate.removeAll()" shiro:hasPermission="gk:rankingBoard:remove"><i class="fa fa-remove"></i> Delete Board</a>
+        </div>
+        <div class="col-sm-12 select-table table-striped">
+            <table id="bootstrap-table"></table>
+        </div>
+    </div>
+</div>
+<th:block th:include="include :: footer" />
+<script th:inline="javascript">
+    var editFlag = [[${@permission.hasPermi('gk:rankingBoard:edit')}]];
+    var removeFlag = [[${@permission.hasPermi('gk:rankingBoard:remove')}]];
+    var entryFlag = [[${@permission.hasPermi('gk:rankingEntry:view')}]];
+    var prefix = ctx + "gk/rankingBoard";
+
+    function openEntries(boardId) {
+        window.location.href = ctx + "gk/rankingEntry?boardId=" + boardId;
+    }
+
+    $(function() {
+        var options = {
+            url: prefix + "/list",
+            createUrl: prefix + "/add",
+            updateUrl: prefix + "/edit/{id}",
+            removeUrl: prefix + "/remove",
+            modalName: "Ranking Board",
+            columns: [{
+                checkbox: true
+            }, {
+                field: 'boardId',
+                title: 'ID'
+            }, {
+                field: 'boardName',
+                title: 'Board Name'
+            }, {
+                field: 'boardType',
+                title: 'Board Type'
+            }, {
+                field: 'sortOrder',
+                title: 'Sort'
+            }, {
+                field: 'status',
+                title: 'Status',
+                formatter: function(value) {
+                    return value === '0' ? 'Enabled' : 'Disabled';
+                }
+            }, {
+                field: 'updateTime',
+                title: 'Updated At'
+            }, {
+                title: 'Actions',
+                align: 'center',
+                formatter: function(value, row) {
+                    var actions = [];
+                    actions.push('<a class="btn btn-info btn-xs ' + entryFlag + '" href="javascript:void(0)" onclick="openEntries(\'' + row.boardId + '\')"><i class="fa fa-list"></i> Entries</a> ');
+                    actions.push('<a class="btn btn-success btn-xs ' + editFlag + '" href="javascript:void(0)" onclick="$.operate.edit(\'' + row.boardId + '\')"><i class="fa fa-edit"></i> Edit</a> ');
+                    actions.push('<a class="btn btn-danger btn-xs ' + removeFlag + '" href="javascript:void(0)" onclick="$.operate.remove(\'' + row.boardId + '\')"><i class="fa fa-remove"></i> Delete</a>');
+                    return actions.join('');
+                }
+            }]
+        };
+        $.table.init(options);
+    });
+</script>
+</body>
+</html>

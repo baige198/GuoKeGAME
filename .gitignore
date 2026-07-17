@@ -1,0 +1,91 @@
+# Workspace-only material
+/.playwright-cli/
+/.tools/
+/.work/
+/03_docs_backup/
+/run-output/
+/01_backend_admin_h5/backend/RuoYi/.github/
+
+# Operating system and editors
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+*.swp
+*.suo
+*.user
+*.iml
+
+# Logs, processes, crash dumps and local output
+*.log
+*.pid
+hs_err_pid*
+**/output/
+**/run-output/
+**/test-results/
+**/.playwright-cli/
+**/tmp-*/
+**/*.before-*.html
+**/*.pre-*.html
+**/*.bak
+
+# Java / Maven / Gradle
+**/.m2/
+**/target/
+**/.gradle/
+**/build/
+**/*.jar
+!**/.mvn/wrapper/maven-wrapper.jar
+
+# Node / uni-app / HBuilderX
+**/node_modules/
+**/dist/
+**/unpackage/
+**/.vite/
+**/.hbuilderx/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# .NET build output
+**/bin/
+**/obj/
+**/publish/
+**/*.dll
+**/*.exe
+**/*.pdb
+
+# Runtime data, caches and generated downloads
+**/storage/
+**/rendered-scrape/
+**/download-cache/
+**/uploads/
+
+# Backups and release packages
+*.zip
+*.7z
+*.rar
+*.apk
+*.aab
+*.wgt
+
+# Secrets, signing material and private deployment config
+**/certs/
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+.env
+.env.*
+!.env.example
+**/application-druid.yml
+**/settings-local.xml
+
+# Accidental shell/browser artifacts in the legacy backend root
+/01_backend_admin_h5/backend/RuoYi/'GK_OK')()
+/01_backend_admin_h5/backend/RuoYi/({href
+/01_backend_admin_h5/backend/RuoYi/({i

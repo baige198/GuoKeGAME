@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:include="include :: header('编辑下载单页版本')" />
+    <style>
+        .hub-form-tip { color: #8897a5; margin-top: 6px; line-height: 1.7; }
+        .hub-preview-panel { margin-top: 12px; padding: 12px; border: 1px solid #e7eaec; border-radius: 8px; background: #fafcff; }
+        .hub-preview-title { margin-bottom: 8px; font-size: 12px; color: #7f8c98; }
+        .hub-preview-box { width: 100%; max-width: 360px; min-height: 160px; display: flex; align-items: center; justify-content: center; border-radius: 12px; overflow: hidden; background: linear-gradient(160deg, #edf7f6, #f9fcfc); }
+        .hub-preview-box img { width: 100%; display: none; }
+        .hub-preview-empty { padding: 24px 18px; text-align: center; color: #93a1af; font-size: 12px; line-height: 1.7; }
+        .hub-upload-row { margin-top: 12px; }
+        .hub-upload-row input[type=file] { display: block; }
+        .hub-upload-note { margin-top: 8px; font-size: 12px; color: #8ea0ad; }
+    </style>
+</head>
+<body class="white-bg">
+<div class="wrapper wrapper-content animated fadeInRight ibox-content">
+    <form class="form-horizontal m" id="form-download-hub-edit" th:object="${clientVersion}">
+        <input name="clientVersionId" th:field="*{clientVersionId}" type="hidden">
+        <div class="form-group">
+            <label class="col-sm-3 control-label is-required">&#x5E73;&#x53F0;&#x7F16;&#x7801;&#xFF1A;</label>
+            <div class="col-sm-8">
+                <select name="platform" class="form-control" th:field="*{platform}" required>
+                    <option value="android">android</option>
+                    <option value="web">web</option>
+                    <option value="windows">windows</option>
+                    <option value="ios">ios</option>
+                </select>
+                <span class="help-block hub-form-tip">用于前台下载单页识别版本类型，并决定展示图标与入口名称。</span>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label is-required">&#x6E20;&#x9053;&#xFF1A;</label>
+            <div class="col-sm-8"><input name="channel" th:field="*{channel}" class="form-control" type="text" required maxlength="64" placeholder="例如：stable / beta / preview"></div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label is-required">&#x5C55;&#x793A;&#x540D;&#x79F0;&#xFF1A;</label>
+            <div class="col-sm-8"><input name="displayName" th:field="*{displayName}" class="form-control" type="text" required maxlength="64"></div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x77ED;&#x6807;&#x7B7E;&#xFF1A;</label>
+            <div class="col-sm-8"><input name="shortLabel" th:field="*{shortLabel}" class="form-control" type="text" maxlength="20"></div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label is-required">&#x7248;&#x672C;&#x540D;&#x79F0;&#xFF1A;</label>
+            <div class="col-sm-8"><input name="versionName" th:field="*{versionName}" class="form-control" type="text" required maxlength="64"></div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label is-required">&#x7248;&#x672C;&#x53F7;&#xFF1A;</label>
+            <div class="col-sm-8"><input name="versionCode" th:field="*{versionCode}" class="form-control" type="text" required maxlength="64"></div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x6784;&#x5EFA;&#x53F7;&#xFF1A;</label>
+            <div class="col-sm-8"><input name="buildNo" th:field="*{buildNo}" class="form-control" type="text" maxlength="64"></div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label is-required">&#x4E0B;&#x8F7D;&#x94FE;&#x63A5;&#xFF1A;</label>
+            <div class="col-sm-8"><input name="downloadUrl" th:field="*{downloadUrl}" class="form-control" type="text" required></div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x7B80;&#x8981;&#x63CF;&#x8FF0;&#xFF1A;</label>
+            <div class="col-sm-8"><textarea name="summaryText" class="form-control" rows="3" th:field="*{summaryText}" placeholder="用于下载页卡片简介，建议一句话说清这个版本适合谁。"></textarea></div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x6309;&#x94AE;&#x6587;&#x6848;&#xFF1A;</label>
+            <div class="col-sm-8"><input name="ctaText" th:field="*{ctaText}" class="form-control" type="text" maxlength="20"></div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x53D1;&#x5E03;&#x8BF4;&#x660E;&#xFF1A;</label>
+            <div class="col-sm-8"><textarea name="releaseNotes" class="form-control" rows="5" th:field="*{releaseNotes}" placeholder="用于下载页展示版本说明，可写功能亮点、适用场景或更新内容。"></textarea></div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x56FE;&#x6807;&#x5730;&#x5740;&#xFF1A;</label>
+            <div class="col-sm-8">
+                <input id="iconUrl" name="iconUrl" th:field="*{iconUrl}" class="form-control" type="text">
+                <div class="hub-preview-panel"><div class="hub-preview-title">&#x56FE;&#x6807;&#x9884;&#x89C8;&#xFF08;&#x7528;&#x4E8E;&#x7248;&#x672C;&#x5361;&#x7247;&#x7684;&#x5706;&#x5F62;&#x5C0F;&#x56FE;&#x6807;&#xFF09;</div><div class="hub-preview-box"><img id="iconUrlPreview" alt="preview"><div id="iconUrlEmpty" class="hub-preview-empty">&#x6682;&#x672A;&#x914D;&#x7F6E;&#x56FE;&#x6807;</div></div></div>
+                <div class="hub-upload-row"><input id="iconUpload" type="file" accept="image/*"></div>
+                <div class="hub-upload-note">&#x9009;&#x62E9;&#x65B0;&#x56FE;&#x7247;&#x540E;&#x4F1A;&#x7ACB;&#x5373;&#x4E0A;&#x4F20;&#x3001;&#x56DE;&#x586B;&#x65B0; URL&#x3002;&#x5B83;&#x53EA;&#x5F71;&#x54CD;&#x7248;&#x672C;&#x5361;&#x7247;&#x91CC;&#x7684;&#x5C0F;&#x56FE;&#x6807;&#x3002;</div>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x9996;&#x5C4F;&#x5927;&#x56FE;&#xFF1A;</label>
+            <div class="col-sm-8">
+                <input id="heroImageUrl" name="heroImageUrl" th:field="*{heroImageUrl}" class="form-control" type="text">
+                <div class="hub-preview-panel"><div class="hub-preview-title">&#x9996;&#x5C4F;&#x5927;&#x56FE;&#x9884;&#x89C8;&#xFF08;&#x7528;&#x4E8E;&#x9876;&#x90E8;&#x5DE6;&#x4FA7;&#x4E3B;&#x63A8;&#x8350;&#x5C55;&#x793A;&#x56FE;&#xFF09;</div><div class="hub-preview-box"><img id="heroImageUrlPreview" alt="preview"><div id="heroImageUrlEmpty" class="hub-preview-empty">&#x6682;&#x672A;&#x914D;&#x7F6E;&#x9996;&#x5C4F;&#x5927;&#x56FE;</div></div></div>
+                <div class="hub-upload-row"><input id="heroUpload" type="file" accept="image/*"></div>
+                <div class="hub-upload-note">&#x5EFA;&#x8BAE;&#x4F7F;&#x7528;&#x5BBD;&#x56FE;&#x3002;&#x8FD9;&#x5F20;&#x56FE;&#x4E3B;&#x8981;&#x5F71;&#x54CD;&#x9875;&#x9762;&#x9996;&#x5C4F;&#x7684;&#x4E3B;&#x89C6;&#x89C9;&#x5927;&#x56FE;&#x3002;</div>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x4ECB;&#x7ECD;&#x56FE;&#xFF1A;</label>
+            <div class="col-sm-8">
+                <input id="introImageUrl" name="introImageUrl" th:field="*{introImageUrl}" class="form-control" type="text">
+                <div class="hub-preview-panel"><div class="hub-preview-title">&#x4ECB;&#x7ECD;&#x56FE;&#x9884;&#x89C8;&#xFF08;&#x7528;&#x4E8E;&#x4E0B;&#x65B9;&#x7248;&#x672C;&#x5361;&#x7247;&#x7684;&#x5927;&#x56FE;&#x5C01;&#x9762;&#xFF09;</div><div class="hub-preview-box"><img id="introImageUrlPreview" alt="preview"><div id="introImageUrlEmpty" class="hub-preview-empty">&#x6682;&#x672A;&#x914D;&#x7F6E;&#x4ECB;&#x7ECD;&#x56FE;</div></div></div>
+                <div class="hub-upload-row"><input id="introUpload" type="file" accept="image/*"></div>
+                <div class="hub-upload-note">&#x8FD9;&#x5F20;&#x56FE;&#x4F1A;&#x51FA;&#x73B0;&#x5728;&#x4E0B;&#x65B9;&#x7248;&#x672C;&#x5361;&#x7247;&#x7684;&#x5927;&#x56FE;&#x4F4D;&#x3002;&#x5982;&#x679C;&#x4F60;&#x60F3;&#x6539;&#x5361;&#x7247;&#x5927;&#x56FE;&#xFF0C;&#x6539;&#x7684;&#x5C31;&#x662F;&#x8FD9;&#x4E00;&#x9879;&#x3002;</div>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x6392;&#x5E8F;&#xFF1A;</label>
+            <div class="col-sm-8"><input name="sortOrder" th:field="*{sortOrder}" class="form-control" type="number"></div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x4E0B;&#x8F7D;&#x5355;&#x9875;&#x663E;&#x793A;&#xFF1A;</label>
+            <div class="col-sm-8">
+                <select name="showInDownloadHub" class="form-control" th:field="*{showInDownloadHub}">
+                    <option value="0">&#x663E;&#x793A;</option>
+                    <option value="1">&#x9690;&#x85CF;</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x5F53;&#x524D;&#x63A8;&#x8350;&#xFF1A;</label>
+            <div class="col-sm-8">
+                <select name="isCurrent" class="form-control" th:field="*{isCurrent}">
+                    <option value="1">&#x5426;</option>
+                    <option value="0">&#x662F;</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x5F3A;&#x5236;&#x66F4;&#x65B0;&#xFF1A;</label>
+            <div class="col-sm-8">
+                <select name="forceUpdate" class="form-control" th:field="*{forceUpdate}">
+                    <option value="1">&#x5426;</option>
+                    <option value="0">&#x662F;</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x72B6;&#x6001;&#xFF1A;</label>
+            <div class="col-sm-8">
+                <select name="status" class="form-control" th:field="*{status}">
+                    <option value="0">&#x542F;&#x7528;</option>
+                    <option value="1">&#x505C;&#x7528;</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x5907;&#x6CE8;&#xFF1A;</label>
+            <div class="col-sm-8"><textarea name="remark" class="form-control" rows="3" th:field="*{remark}"></textarea></div>
+        </div>
+    </form>
+</div>
+<th:block th:include="include :: footer" />
+<script>
+    var prefix = ctx + "gk/downloadHub";
+    $("#form-download-hub-edit").validate({ focusCleanup: true });
+
+    function bindPreview(inputId) {
+        var previewImage = $("#" + inputId + "Preview");
+        var previewEmpty = $("#" + inputId + "Empty");
+        var url = $("#" + inputId).val();
+        if (!url) {
+            previewImage.hide().attr("src", "");
+            previewEmpty.show();
+            return;
+        }
+        previewImage.off("load error");
+        previewImage.on("load", function() { previewEmpty.hide(); previewImage.show(); })
+            .on("error", function() { previewImage.hide(); previewEmpty.html("&#x56FE;&#x7247;&#x6682;&#x65F6;&#x65E0;&#x6CD5;&#x9884;&#x89C8;").show(); })
+            .attr("src", url);
+    }
+
+    function bindUpload(uploadId, inputId) {
+        $("#" + uploadId).on("change", function() {
+            var file = this.files && this.files[0];
+            if (!file) {
+                return;
+            }
+            var formData = new FormData();
+            formData.append("file", file);
+            $.modal.loading("&#x6B63;&#x5728;&#x4E0A;&#x4F20;&#x56FE;&#x7247;&#xFF0C;&#x8BF7;&#x7A0D;&#x5019;...");
+            $.ajax({
+                url: ctx + "common/upload",
+                type: "post",
+                data: formData,
+                processData: false,
+                contentType: false,
+                dataType: "json",
+                success: function(result) {
+                    if (result.code === 0 && result.url) {
+                        $("#" + inputId).val(result.url);
+                        bindPreview(inputId);
+                        $.modal.msgSuccess("&#x56FE;&#x7247;&#x5DF2;&#x4E0A;&#x4F20;");
+                    } else {
+                        $.modal.alertError(result.msg || "&#x56FE;&#x7247;&#x4E0A;&#x4F20;&#x5931;&#x8D25;");
+                    }
+                },
+                error: function() {
+                    $.modal.alertError("&#x56FE;&#x7247;&#x4E0A;&#x4F20;&#x5931;&#x8D25;");
+                },
+                complete: function() {
+                    $.modal.closeLoading();
+                }
+            });
+        });
+    }
+
+    ["iconUrl", "heroImageUrl", "introImageUrl"].forEach(function(fieldId) {
+        $("#" + fieldId).on("input change", function() { bindPreview(fieldId); });
+        bindPreview(fieldId);
+    });
+    bindUpload("iconUpload", "iconUrl");
+    bindUpload("heroUpload", "heroImageUrl");
+    bindUpload("introUpload", "introImageUrl");
+
+    function submitHandler() {
+        if ($.validate.form()) {
+            $.operate.save(prefix + "/edit", $("#form-download-hub-edit").serialize());
+        }
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:include="include :: header('夸克解析配置')" />
+    <style>
+        .download-config-card {
+            margin-bottom: 18px;
+            padding: 18px 20px;
+            border: 1px solid #e7eaec;
+            border-radius: 12px;
+            background: linear-gradient(180deg, #ffffff, #fbfdfd);
+        }
+        .download-config-title {
+            margin: 0 0 14px;
+            font-size: 18px;
+            font-weight: 600;
+            color: #1f2d3d;
+        }
+        .download-config-tip {
+            margin-top: 6px;
+            color: #7f8c97;
+            line-height: 1.7;
+        }
+        .download-config-result {
+            min-height: 110px;
+            padding: 14px 16px;
+            border-radius: 12px;
+            background: #f6fbfa;
+            border: 1px dashed #dbe9e5;
+            color: #425466;
+            white-space: pre-wrap;
+            line-height: 1.7;
+        }
+        .download-config-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            padding-top: 8px;
+        }
+    </style>
+</head>
+<body class="white-bg">
+<div class="wrapper wrapper-content animated fadeInRight ibox-content">
+    <form class="form-horizontal m" id="form-quark-config">
+        <div class="download-config-card">
+            <h3 class="download-config-title">夸克在线下载解析</h3>
+            <div class="form-group">
+                <label class="col-sm-3 control-label">解析开关：</label>
+                <div class="col-sm-8">
+                    <select class="form-control" name="quarkEnabled">
+                        <option value="0" th:selected="${quarkEnabled == '0'}">启用</option>
+                        <option value="1" th:selected="${quarkEnabled != '0'}">关闭</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-sm-3 control-label">解析接口地址：</label>
+                <div class="col-sm-8">
+                    <input class="form-control" type="text" name="quarkEndpoint" th:value="${quarkEndpoint}" placeholder="例如：http://127.0.0.1:6400/json/parser">
+                    <span class="help-block download-config-tip">这里填写项目内置的解析服务地址。默认会对接本机 6400 端口。</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-sm-3 control-label">接口认证：</label>
+                <div class="col-sm-8">
+                    <input class="form-control" type="text" name="quarkAuth" th:value="${quarkAuth}" placeholder="如解析服务需要 auth 参数，可填在这里">
+                    <span class="help-block download-config-tip">大多数情况下留空即可，只有你额外加了服务认证时才需要填写。</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-sm-3 control-label">认证加密密钥：</label>
+                <div class="col-sm-8">
+                    <input class="form-control" type="text" name="quarkAuthEncryptKey" th:value="${quarkAuthEncryptKey}" placeholder="默认使用 nfd_auth_key2026">
+                    <span class="help-block download-config-tip">如果解析服务沿用项目默认配置，这里保持默认即可。</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-sm-3 control-label">User-Agent：</label>
+                <div class="col-sm-8">
+                    <input class="form-control" type="text" name="quarkUserAgent" th:value="${quarkUserAgent}">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-sm-3 control-label">超时时间：</label>
+                <div class="col-sm-8">
+                    <input class="form-control" type="number" min="2000" max="30000" name="quarkTimeoutMs" th:value="${quarkTimeoutMs}">
+                    <span class="help-block download-config-tip">单位毫秒，建议保持在 8000 到 12000 之间。</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="download-config-card">
+            <h3 class="download-config-title">夸克登录壳</h3>
+            <div class="form-group">
+                <label class="col-sm-3 control-label">使用方式：</label>
+                <div class="col-sm-8">
+                    <p class="download-config-tip" style="margin-top:0;">推荐直接使用登录壳。点击“打开登录壳”后，系统会生成一次性授权，并尝试拉起本机登录壳。</p>
+                    <p class="download-config-tip">你只需要在登录壳里完成夸克登录，系统就会自动把 Cookie 和 User-Agent 同步回当前后台。</p>
+                    <p class="download-config-tip">如果当前电脑还没有安装登录壳，可以先点击“下载登录壳”，运行一次后再回来点击“打开登录壳”。</p>
+                </div>
+            </div>
+            <div class="download-config-actions" style="justify-content:flex-start;padding-top:0;">
+                <button class="btn btn-success" type="button" id="openQuarkShellBtn">打开登录壳</button>
+                <a class="btn btn-default" id="downloadQuarkShellBtn" href="/api/download/quark/shell-package/" target="_blank" rel="noopener noreferrer">下载登录壳</a>
+            </div>
+        </div>
+
+        <div class="download-config-card">
+            <h3 class="download-config-title">夸克登录态</h3>
+            <div class="form-group">
+                <label class="col-sm-3 control-label">Cookie：</label>
+                <div class="col-sm-8">
+                    <textarea class="form-control" name="quarkCookie" rows="7" th:text="${quarkCookie}" placeholder="登录壳成功同步后，这里会自动填入最新 Cookie。也支持手动粘贴。"></textarea>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-sm-3 control-label">导入请求头：</label>
+                <div class="col-sm-8">
+                    <textarea class="form-control" id="rawHeaders" rows="6" placeholder="可以把浏览器里复制出来的完整请求头粘贴到这里，系统会自动提取 Cookie 和 User-Agent。"></textarea>
+                    <span class="help-block download-config-tip">这是备用方式。你不想手动处理书签时，可以直接用登录壳；只有排查时再考虑这个输入框。</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="download-config-card">
+            <h3 class="download-config-title">解析测试</h3>
+            <div class="form-group">
+                <label class="col-sm-3 control-label">夸克分享链接：</label>
+                <div class="col-sm-8">
+                    <input class="form-control" type="text" id="testShareUrl" placeholder="例如：https://pan.quark.cn/s/xxxxxxxxxxxx">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-sm-3 control-label">测试结果：</label>
+                <div class="col-sm-8">
+                    <div id="testResult" class="download-config-result">保存配置后，可以在这里测试夸克分享链接是否能被成功解析成在线下载地址。</div>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="col-sm-3 control-label">服务状态：</label>
+                <div class="col-sm-8">
+                    <div id="parserStatusResult" class="download-config-result">这里会显示项目内置解析服务的运行状态，方便确认服务是否已经启动。</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="download-config-actions">
+            <button class="btn btn-primary" type="button" id="saveQuarkConfigBtn">保存配置</button>
+            <button class="btn btn-info" type="button" id="importHeadersBtn">导入请求头</button>
+            <button class="btn btn-default" type="button" id="checkParserStatusBtn">检测服务</button>
+            <button class="btn btn-success" type="button" id="testQuarkConfigBtn">测试解析</button>
+        </div>
+    </form>
+</div>
+<th:block th:include="include :: footer" />
+<script th:inline="javascript">
+    var prefix = ctx + "gk/downloadPolicy";
+
+    $("#form-quark-config").validate({ focusCleanup: true });
+
+    function saveQuarkConfig(withConfirm) {
+        var executeSave = function() {
+            $.ajax({
+                url: prefix + "/quark/save",
+                type: "post",
+                data: $("#form-quark-config").serialize(),
+                success: function(result) {
+                    if (result && result.code === 0) {
+                        $.modal.msgSuccess(result.msg || "夸克解析配置已保存");
+                        return;
+                    }
+                    $.modal.alertError(result && result.msg ? result.msg : "夸克解析配置保存失败");
+                },
+                error: function() {
+                    $.modal.alertError("夸克解析配置保存失败，请稍后重试");
+                }
+            });
+        };
+
+        if (withConfirm) {
+            $.modal.confirm("确认保存夸克解析配置吗？", executeSave);
+            return;
+        }
+        executeSave();
+    }
+
+    function importHeaders() {
+        var rawHeaders = $.common.trim($("#rawHeaders").val());
+        if (!rawHeaders) {
+            $.modal.msgWarning("请先粘贴完整请求头");
+            return;
+        }
+        $.modal.loading("正在解析请求头，请稍候...");
+        $.ajax({
+            url: prefix + "/quark/importHeaders",
+            type: "post",
+            data: { rawHeaders: rawHeaders },
+            success: function(result) {
+                $.modal.closeLoading();
+                var payload = result && result.data ? result.data : {};
+                if (payload.cookie) {
+                    $("textarea[name='quarkCookie']").val(payload.cookie);
+                }
+                if (payload.userAgent) {
+                    $("input[name='quarkUserAgent']").val(payload.userAgent);
+                }
+                if (result && result.code === 0) {
+                    $.modal.msgSuccess(result.msg || "请求头解析完成");
+                    return;
+                }
+                $.modal.msgWarning(result && result.msg ? result.msg : "没有识别到可导入的请求头字段");
+            },
+            error: function() {
+                $.modal.closeLoading();
+                $.modal.alertError("请求头解析失败，请稍后重试");
+            }
+        });
+    }
+
+    function openQuarkShell() {
+        $.modal.loading("正在生成登录壳授权，请稍候...");
+        $.ajax({
+            url: prefix + "/quark/shellConfig",
+            type: "post",
+            success: function(result) {
+                $.modal.closeLoading();
+                var payload = result && result.data ? result.data : {};
+                if (!result || result.code !== 0 || !payload.customUri) {
+                    $.modal.alertError(result && result.msg ? result.msg : "登录壳授权生成失败，请稍后重试");
+                    return;
+                }
+                if (payload.helperDownloadUrl) {
+                    $("#downloadQuarkShellBtn").attr("href", payload.helperDownloadUrl);
+                }
+                window.location.href = payload.customUri;
+                $.modal.msgSuccess("如果本机已经安装登录壳，会自动拉起。若没有反应，请先点击“下载登录壳”。");
+            },
+            error: function() {
+                $.modal.closeLoading();
+                $.modal.alertError("登录壳授权生成失败，请稍后重试");
+            }
+        });
+    }
+
+    function formatTestResult(data) {
+        if (!data) {
+            return "解析服务没有返回结果。";
+        }
+        var lines = [];
+        lines.push("解析状态：" + (data.available ? "成功" : "失败"));
+        if (data.code) {
+            lines.push("状态码：" + data.code);
+        }
+        if (data.detail) {
+            lines.push("结果说明：" + data.detail);
+        }
+        if (data.shareUrl) {
+            lines.push("分享链接：" + data.shareUrl);
+        }
+        if (data.directUrl) {
+            lines.push("直链地址：" + data.directUrl);
+        }
+        return lines.join("\n");
+    }
+
+    function formatParserStatus(data) {
+        if (!data) {
+            return "未获取到解析服务状态。";
+        }
+        var lines = [];
+        lines.push("服务状态：" + (data.healthy ? "正常" : "不可用"));
+        if (data.endpoint) {
+            lines.push("解析接口：" + data.endpoint);
+        }
+        if (data.healthUrl) {
+            lines.push("健康检查：" + data.healthUrl);
+        }
+        if (data.statusCode) {
+            lines.push("响应码：" + data.statusCode);
+        }
+        if (data.message) {
+            lines.push("状态说明：" + data.message);
+        }
+        if (data.error) {
+            lines.push("错误信息：" + data.error);
+        }
+        return lines.join("\n");
+    }
+
+    function checkParserStatus() {
+        $("#parserStatusResult").text("正在检测解析服务状态...");
+        $.ajax({
+            url: prefix + "/quark/status",
+            type: "post",
+            success: function(result) {
+                var payload = result && result.data ? result.data : result;
+                $("#parserStatusResult").text(formatParserStatus(payload));
+                if (result && result.code === 0) {
+                    $.modal.msgSuccess(result.msg || "解析服务运行正常");
+                    return;
+                }
+                $.modal.msgWarning(result && result.msg ? result.msg : "解析服务暂时不可用");
+            },
+            error: function() {
+                $("#parserStatusResult").text("解析服务状态检查失败，请稍后重试。");
+                $.modal.alertError("解析服务状态检查失败，请稍后重试");
+            }
+        });
+    }
+
+    function testQuarkConfig() {
+        var shareUrl = $.common.trim($("#testShareUrl").val());
+        if (!shareUrl) {
+            $.modal.msgWarning("请先填写夸克分享链接");
+            return;
+        }
+        $("#testResult").text("正在测试解析，请稍候...");
+        $.ajax({
+            url: prefix + "/quark/test",
+            type: "post",
+            data: { shareUrl: shareUrl },
+            success: function(result) {
+                var payload = result && result.data ? result.data : result;
+                $("#testResult").text(formatTestResult(payload));
+                if (result && result.code === 0) {
+                    $.modal.msgSuccess(result.msg || "解析成功");
+                    return;
+                }
+                $.modal.msgWarning(result && result.msg ? result.msg : "解析失败，请检查配置");
+            },
+            error: function() {
+                $("#testResult").text("测试失败，请稍后重试。");
+                $.modal.alertError("测试失败，请稍后重试");
+            }
+        });
+    }
+
+    $("#saveQuarkConfigBtn").on("click", function() { saveQuarkConfig(true); });
+    $("#importHeadersBtn").on("click", importHeaders);
+    $("#openQuarkShellBtn").on("click", openQuarkShell);
+    $("#checkParserStatusBtn").on("click", checkParserStatus);
+    $("#testQuarkConfigBtn").on("click", testQuarkConfig);
+
+    $(function() {
+        checkParserStatus();
+    });
+</script>
+</body>
+</html>

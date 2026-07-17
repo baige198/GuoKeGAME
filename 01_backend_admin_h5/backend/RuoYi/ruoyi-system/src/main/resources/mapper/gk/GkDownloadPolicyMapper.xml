@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.GkDownloadPolicyMapper">
+    <resultMap type="com.ruoyi.system.domain.GkDownloadPolicy" id="GkDownloadPolicyResult">
+        <result property="policyId" column="policy_id"/>
+        <result property="policyName" column="policy_name"/>
+        <result property="policyType" column="policy_type"/>
+        <result property="providerScope" column="provider_scope"/>
+        <result property="priorityStrategy" column="priority_strategy"/>
+        <result property="fallbackEnabled" column="fallback_enabled"/>
+        <result property="loginRequired" column="login_required"/>
+        <result property="status" column="status"/>
+        <result property="description" column="description"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <sql id="selectPolicyVo">
+        select policy_id, policy_name, policy_type, provider_scope, priority_strategy, fallback_enabled, login_required,
+               status, description, create_by, create_time, update_by, update_time, remark
+        from gk_download_policy
+    </sql>
+
+    <select id="selectPolicyById" parameterType="Long" resultMap="GkDownloadPolicyResult">
+        <include refid="selectPolicyVo"/>
+        where policy_id = #{policyId}
+    </select>
+
+    <select id="selectPolicyList" parameterType="com.ruoyi.system.domain.GkDownloadPolicy" resultMap="GkDownloadPolicyResult">
+        <include refid="selectPolicyVo"/>
+        <where>
+            <if test="policyName != null and policyName != ''">
+                and policy_name like concat('%', #{policyName}, '%')
+            </if>
+            <if test="policyType != null and policyType != ''">
+                and policy_type = #{policyType}
+            </if>
+            <if test="status != null and status != ''">
+                and status = #{status}
+            </if>
+        </where>
+        order by policy_id desc
+    </select>
+
+    <insert id="insertPolicy" parameterType="com.ruoyi.system.domain.GkDownloadPolicy" useGeneratedKeys="true" keyProperty="policyId">
+        insert into gk_download_policy
+        (policy_name, policy_type, provider_scope, priority_strategy, fallback_enabled, login_required,
+         status, description, create_by, create_time, update_by, update_time, remark)
+        values
+        (#{policyName}, #{policyType}, #{providerScope}, #{priorityStrategy}, #{fallbackEnabled}, #{loginRequired},
+         #{status}, #{description}, #{createBy}, sysdate(), #{updateBy}, sysdate(), #{remark})
+    </insert>
+
+    <update id="updatePolicy" parameterType="com.ruoyi.system.domain.GkDownloadPolicy">
+        update gk_download_policy
+        <set>
+            <if test="policyName != null">policy_name = #{policyName},</if>
+            <if test="policyType != null">policy_type = #{policyType},</if>
+            <if test="providerScope != null">provider_scope = #{providerScope},</if>
+            <if test="priorityStrategy != null">priority_strategy = #{priorityStrategy},</if>
+            <if test="fallbackEnabled != null">fallback_enabled = #{fallbackEnabled},</if>
+            <if test="loginRequired != null">login_required = #{loginRequired},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            update_time = sysdate(),
+            remark = #{remark}
+        </set>
+        where policy_id = #{policyId}
+    </update>
+
+    <delete id="deletePolicyByIds" parameterType="String">
+        delete from gk_download_policy where policy_id in
+        <foreach collection="array" item="policyId" open="(" separator="," close=")">
+            #{policyId}
+        </foreach>
+    </delete>
+</mapper>

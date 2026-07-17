@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:include="include :: header('留言管理')" />
+    <style>
+        .message-manage-shell {
+            display: grid;
+            grid-template-columns: minmax(0, 1.4fr) minmax(360px, 0.9fr);
+            gap: 18px;
+        }
+        .message-manage-card {
+            padding: 20px;
+            border-radius: 16px;
+            border: 1px solid #e6ece9;
+            background: linear-gradient(180deg, #ffffff, #f8fbfa);
+            box-shadow: 0 16px 30px rgba(34, 74, 70, 0.06);
+        }
+        .message-manage-card h3 {
+            margin: 0 0 16px;
+            font-size: 18px;
+            font-weight: 600;
+            color: #193836;
+        }
+        .message-manage-toolbar {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 18px;
+        }
+        .message-manage-list {
+            display: grid;
+            gap: 12px;
+            max-height: 660px;
+            overflow: auto;
+            padding-right: 4px;
+        }
+        .message-manage-item {
+            padding: 16px;
+            border-radius: 14px;
+            border: 1px solid #e7efec;
+            background: #ffffff;
+            cursor: pointer;
+            transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+        }
+        .message-manage-item.is-active {
+            border-color: #7fd0c8;
+            box-shadow: 0 14px 24px rgba(36, 95, 90, 0.08);
+            transform: translateY(-1px);
+        }
+        .message-manage-item__head,
+        .message-manage-item__meta {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            align-items: center;
+        }
+        .message-manage-item__head {
+            margin-bottom: 8px;
+        }
+        .message-manage-item__title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #182f2d;
+        }
+        .message-manage-item__badge {
+            min-height: 26px;
+            padding: 0 10px;
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            font-size: 12px;
+            font-weight: 700;
+            background: #e8f7f4;
+            color: #23736c;
+        }
+        .message-manage-item__badge.is-off {
+            background: #f3f4f6;
+            color: #7f8d99;
+        }
+        .message-manage-item__content {
+            margin: 0 0 10px;
+            color: #526563;
+            line-height: 1.7;
+            font-size: 13px;
+        }
+        .message-manage-item__reply {
+            margin: 0;
+            padding: 10px 12px;
+            border-radius: 12px;
+            background: #f3faf8;
+            color: #2d605c;
+            line-height: 1.7;
+            font-size: 12px;
+        }
+        .message-manage-item__meta {
+            color: #82908d;
+            font-size: 12px;
+        }
+        .message-manage-form .form-group {
+            margin-bottom: 16px;
+        }
+        .message-manage-form textarea {
+            resize: vertical;
+            min-height: 110px;
+        }
+        .message-manage-empty {
+            min-height: 220px;
+            display: grid;
+            place-items: center;
+            color: #83918e;
+            font-size: 13px;
+            border-radius: 14px;
+            border: 1px dashed #dbe8e3;
+            background: #fbfdfc;
+        }
+        @media (max-width: 1200px) {
+            .message-manage-shell {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body class="gray-bg">
+<div class="container-div">
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="wrapper wrapper-content animated fadeInRight ibox-content">
+                <div class="message-manage-shell">
+                    <section class="message-manage-card">
+                        <h3>留言列表</h3>
+                        <div id="messageManageList" class="message-manage-list"></div>
+                    </section>
+
+                    <section class="message-manage-card">
+                        <h3>留言编辑</h3>
+                        <form id="messageManageForm" class="form-horizontal m message-manage-form">
+                            <input type="hidden" id="messageId">
+                            <div class="form-group">
+                                <label class="col-sm-3 control-label">留言标题</label>
+                                <div class="col-sm-9">
+                                    <input id="messageTitle" class="form-control" type="text" maxlength="24" placeholder="例如：求入库">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="col-sm-3 control-label">留言内容</label>
+                                <div class="col-sm-9">
+                                    <textarea id="messageContent" class="form-control" maxlength="120" placeholder="填写用户留言内容"></textarea>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="col-sm-3 control-label">留言用户</label>
+                                <div class="col-sm-9">
+                                    <input id="messageAuthor" class="form-control" type="text" maxlength="24" placeholder="默认显示为访客">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="col-sm-3 control-label">运营回复</label>
+                                <div class="col-sm-9">
+                                    <textarea id="messageReply" class="form-control" maxlength="180" placeholder="可填写回复内容，前台会同步展示"></textarea>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="col-sm-3 control-label">回复人</label>
+                                <div class="col-sm-9">
+                                    <input id="messageReplyAuthor" class="form-control" type="text" maxlength="24" value="果壳运营">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="col-sm-3 control-label">前台显示</label>
+                                <div class="col-sm-9">
+                                    <label class="toggle-switch switch-solid">
+                                        <input id="messageEnabled" type="checkbox" checked>
+                                        <span></span>
+                                    </label>
+                                </div>
+                            </div>
+                        </form>
+
+                        <div class="message-manage-toolbar">
+                            <button class="btn btn-default" type="button" id="newMessageBtn">新增留言</button>
+                            <button class="btn btn-danger" type="button" id="deleteMessageBtn">删除当前</button>
+                            <button class="btn btn-success" type="button" id="applyMessageBtn">应用到列表</button>
+                            <button class="btn btn-primary" type="button" id="saveMessagesBtn">保存配置</button>
+                        </div>
+                    </section>
+                </div>
+                <textarea id="messagesJsonSource" style="display:none;" th:text="${messagesJson}"></textarea>
+            </div>
+        </div>
+    </div>
+</div>
+<th:block th:include="include :: footer" />
+<script th:inline="javascript">
+    var prefix = ctx + "gk/messageManage";
+    var messages = [];
+    var activeMessageId = "";
+
+    function safeArray(value) {
+        return Array.isArray(value) ? value : [];
+    }
+
+    function nowText() {
+        var date = new Date();
+        var pad = function(value) {
+            return String(value).padStart(2, "0");
+        };
+        return date.getFullYear() + "-" + pad(date.getMonth() + 1) + "-" + pad(date.getDate()) + " "
+            + pad(date.getHours()) + ":" + pad(date.getMinutes()) + ":" + pad(date.getSeconds());
+    }
+
+    function uid() {
+        return "rank-" + Date.now() + "-" + Math.floor(Math.random() * 1000);
+    }
+
+    function escapeHtml(value) {
+        return String(value || "").replace(/[&<>"']/g, function(char) {
+            return {
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                "\"": "&quot;",
+                "'": "&#39;"
+            }[char];
+        });
+    }
+
+    function parseInitialMessages() {
+        try {
+            return safeArray(JSON.parse($("#messagesJsonSource").val() || "[]"));
+        } catch (error) {
+            return [];
+        }
+    }
+
+    function currentIndex() {
+        return messages.findIndex(function(item) { return item.id === activeMessageId; });
+    }
+
+    function currentItem() {
+        var index = currentIndex();
+        return index > -1 ? messages[index] : null;
+    }
+
+    function normalizedFormData() {
+        return {
+            id: $("#messageId").val() || uid(),
+            title: $.trim($("#messageTitle").val()),
+            content: $.trim($("#messageContent").val()),
+            author: $.trim($("#messageAuthor").val()) || "访客",
+            reply: $.trim($("#messageReply").val()),
+            reply_author: $.trim($("#messageReplyAuthor").val()) || "果壳运营",
+            created_at: currentItem() && currentItem().created_at ? currentItem().created_at : nowText(),
+            reply_at: $.trim($("#messageReply").val()) ? (currentItem() && currentItem().reply_at ? currentItem().reply_at : nowText()) : "",
+            enabled: $("#messageEnabled").is(":checked")
+        };
+    }
+
+    function fillForm(item) {
+        var target = item || {
+            id: "",
+            title: "",
+            content: "",
+            author: "访客",
+            reply: "",
+            reply_author: "果壳运营",
+            enabled: true
+        };
+        $("#messageId").val(target.id || "");
+        $("#messageTitle").val(target.title || "");
+        $("#messageContent").val(target.content || "");
+        $("#messageAuthor").val(target.author || "访客");
+        $("#messageReply").val(target.reply || "");
+        $("#messageReplyAuthor").val(target.reply_author || "果壳运营");
+        $("#messageEnabled").prop("checked", target.enabled !== false);
+    }
+
+    function renderList() {
+        var html = messages.length ? messages.map(function(item) {
+            var isActive = item.id === activeMessageId;
+            return ""
+                + "<article class=\"message-manage-item " + (isActive ? "is-active" : "") + "\" data-id=\"" + escapeHtml(item.id) + "\">"
+                + "  <div class=\"message-manage-item__head\">"
+                + "    <span class=\"message-manage-item__title\">" + escapeHtml(item.title || "留言") + "</span>"
+                + "    <span class=\"message-manage-item__badge " + (item.enabled === false ? "is-off" : "") + "\">" + (item.enabled === false ? "已隐藏" : "前台显示") + "</span>"
+                + "  </div>"
+                + "  <p class=\"message-manage-item__content\">" + escapeHtml(item.content || "") + "</p>"
+                + (item.reply ? "<p class=\"message-manage-item__reply\">回复：" + escapeHtml(item.reply) + "</p>" : "")
+                + "  <div class=\"message-manage-item__meta\">"
+                + "    <span>" + escapeHtml(item.author || "访客") + "</span>"
+                + "    <span>" + escapeHtml(item.created_at || "") + "</span>"
+                + "  </div>"
+                + "</article>";
+        }).join("") : "<div class=\"message-manage-empty\">当前还没有留言，新增一条或等待前台用户提交。</div>";
+        $("#messageManageList").html(html);
+    }
+
+    function applyCurrentMessage() {
+        var next = normalizedFormData();
+        if (!next.title || !next.content) {
+            $.modal.alertWarning("请先填写完整的留言标题和内容");
+            return;
+        }
+        var index = currentIndex();
+        if (index > -1) {
+            messages[index] = next;
+        } else {
+            messages.unshift(next);
+        }
+        activeMessageId = next.id;
+        renderList();
+        $.modal.msgSuccess("留言已应用到列表");
+    }
+
+    function saveMessages() {
+        $.ajax({
+            url: prefix + "/save",
+            type: "post",
+            data: {
+                messagesJson: JSON.stringify(messages)
+            },
+            success: function(result) {
+                if (result && result.code === 0) {
+                    $.modal.msgSuccess(result.msg || "留言配置已保存");
+                    return;
+                }
+                $.modal.alertError(result && result.msg ? result.msg : "留言配置保存失败");
+            },
+            error: function() {
+                $.modal.alertError("留言配置保存失败，请稍后重试");
+            }
+        });
+    }
+
+    $(function() {
+        messages = parseInitialMessages();
+        activeMessageId = messages.length ? messages[0].id : "";
+        fillForm(messages[0] || null);
+        renderList();
+
+        $("#messageManageList").on("click", ".message-manage-item", function() {
+            activeMessageId = $(this).data("id");
+            fillForm(currentItem());
+            renderList();
+        });
+
+        $("#newMessageBtn").on("click", function() {
+            activeMessageId = "";
+            fillForm(null);
+        });
+
+        $("#deleteMessageBtn").on("click", function() {
+            var index = currentIndex();
+            if (index < 0) {
+                $.modal.alertWarning("请先选择要删除的留言");
+                return;
+            }
+            messages.splice(index, 1);
+            activeMessageId = messages.length ? messages[0].id : "";
+            fillForm(messages[0] || null);
+            renderList();
+            $.modal.msgSuccess("当前留言已删除");
+        });
+
+        $("#applyMessageBtn").on("click", applyCurrentMessage);
+        $("#saveMessagesBtn").on("click", saveMessages);
+    });
+</script>
+</body>
+</html>

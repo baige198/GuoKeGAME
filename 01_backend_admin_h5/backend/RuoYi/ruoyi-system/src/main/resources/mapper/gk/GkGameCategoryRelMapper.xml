@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.GkGameCategoryRelMapper">
+    <select id="selectCategoryIdsByGameId" parameterType="Long" resultType="Long">
+        select category_id
+        from gk_game_category_rel
+        where game_id = #{gameId}
+        order by is_primary desc, sort_order asc, rel_id asc
+    </select>
+
+    <select id="selectGameIdsByCategoryId" parameterType="Long" resultType="Long">
+        select game_id
+        from gk_game_category_rel
+        where category_id = #{categoryId}
+        order by is_primary desc, sort_order asc, rel_id asc
+    </select>
+
+    <insert id="insertGameCategoryRel" parameterType="com.ruoyi.system.domain.GkGameCategoryRel" useGeneratedKeys="true" keyProperty="relId">
+        insert into gk_game_category_rel
+        (game_id, category_id, is_primary, sort_order, create_by, create_time, update_by, update_time, remark)
+        values
+        (#{gameId}, #{categoryId}, #{isPrimary}, #{sortOrder}, #{createBy}, sysdate(), #{updateBy}, sysdate(), #{remark})
+    </insert>
+
+    <delete id="deleteGameCategoryRelByGameId" parameterType="Long">
+        delete from gk_game_category_rel where game_id = #{gameId}
+    </delete>
+</mapper>

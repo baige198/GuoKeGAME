@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.GkBatchScrapeJobMapper">
+    <resultMap id="GkBatchScrapeJobResult" type="com.ruoyi.system.domain.GkBatchScrapeJob">
+        <result property="jobId" column="job_id"/>
+        <result property="sourceSiteId" column="source_site_id"/>
+        <result property="siteCode" column="site_code"/>
+        <result property="siteName" column="site_name"/>
+        <result property="listPageUrl" column="list_page_url"/>
+        <result property="requestedPageNo" column="requested_page_no"/>
+        <result property="detectedPageLabel" column="detected_page_label"/>
+        <result property="jobStatus" column="job_status"/>
+        <result property="totalItems" column="total_items"/>
+        <result property="successCount" column="success_count"/>
+        <result property="failedCount" column="failed_count"/>
+        <result property="skippedCount" column="skipped_count"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <insert id="insertBatchScrapeJob" parameterType="com.ruoyi.system.domain.GkBatchScrapeJob" useGeneratedKeys="true" keyProperty="jobId">
+        insert into gk_batch_scrape_job
+        (source_site_id, site_code, site_name, list_page_url, requested_page_no, detected_page_label,
+         job_status, total_items, success_count, failed_count, skipped_count, create_by, update_by, remark)
+        values
+        (#{sourceSiteId}, #{siteCode}, #{siteName}, #{listPageUrl}, #{requestedPageNo}, #{detectedPageLabel},
+         #{jobStatus}, #{totalItems}, #{successCount}, #{failedCount}, #{skippedCount}, #{createBy}, #{updateBy}, #{remark})
+    </insert>
+
+    <select id="selectBatchScrapeJobById" parameterType="Long" resultMap="GkBatchScrapeJobResult">
+        select job_id, source_site_id, site_code, site_name, list_page_url, requested_page_no, detected_page_label,
+               job_status, total_items, success_count, failed_count, skipped_count, create_by, create_time, update_by, update_time, remark
+        from gk_batch_scrape_job
+        where job_id = #{jobId}
+    </select>
+
+    <select id="selectRecentBatchScrapeJobs" resultMap="GkBatchScrapeJobResult">
+        select job_id, source_site_id, site_code, site_name, list_page_url, requested_page_no, detected_page_label,
+               job_status, total_items, success_count, failed_count, skipped_count, create_by, create_time, update_by, update_time, remark
+        from gk_batch_scrape_job
+        where job_status != 'deleted'
+        order by job_id desc
+        limit #{limit}
+    </select>
+
+    <update id="updateBatchScrapeJob" parameterType="com.ruoyi.system.domain.GkBatchScrapeJob">
+        update gk_batch_scrape_job
+        <set>
+            <if test="sourceSiteId != null">source_site_id = #{sourceSiteId},</if>
+            <if test="siteCode != null">site_code = #{siteCode},</if>
+            <if test="siteName != null">site_name = #{siteName},</if>
+            <if test="listPageUrl != null">list_page_url = #{listPageUrl},</if>
+            <if test="requestedPageNo != null">requested_page_no = #{requestedPageNo},</if>
+            <if test="detectedPageLabel != null">detected_page_label = #{detectedPageLabel},</if>
+            <if test="jobStatus != null">job_status = #{jobStatus},</if>
+            <if test="totalItems != null">total_items = #{totalItems},</if>
+            <if test="successCount != null">success_count = #{successCount},</if>
+            <if test="failedCount != null">failed_count = #{failedCount},</if>
+            <if test="skippedCount != null">skipped_count = #{skippedCount},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            update_time = sysdate(),
+            remark = #{remark}
+        </set>
+        where job_id = #{jobId}
+    </update>
+
+    <update id="resetRunningJobsToPending">
+        update gk_batch_scrape_job
+        set job_status = 'pending',
+            update_by = #{updateBy},
+            update_time = sysdate(),
+            remark = #{remark}
+        where job_status = 'running'
+    </update>
+
+    <update id="updateJobStatus">
+        update gk_batch_scrape_job
+        set job_status = #{jobStatus},
+            update_by = #{updateBy},
+            update_time = sysdate(),
+            remark = #{remark}
+        where job_id = #{jobId}
+    </update>
+
+    <update id="claimBatchJobForStart">
+        update gk_batch_scrape_job
+        set job_status = 'running',
+            update_by = #{updateBy},
+            update_time = sysdate(),
+            remark = #{remark}
+        where job_id = #{jobId}
+          and job_status in ('pending', 'failed')
+    </update>
+
+    <update id="updateJobProgressIfRunning">
+        update gk_batch_scrape_job
+        set success_count = #{successCount},
+            failed_count = #{failedCount},
+            skipped_count = #{skippedCount},
+            update_by = #{updateBy},
+            update_time = sysdate(),
+            remark = #{remark}
+        where job_id = #{jobId}
+          and job_status = 'running'
+    </update>
+
+    <update id="completeBatchJobIfRunning">
+        update gk_batch_scrape_job
+        set success_count = #{successCount},
+            failed_count = #{failedCount},
+            skipped_count = #{skippedCount},
+            job_status = 'completed',
+            update_by = #{updateBy},
+            update_time = sysdate(),
+            remark = #{remark}
+        where job_id = #{jobId}
+          and job_status = 'running'
+    </update>
+
+    <update id="failBatchJobIfActive">
+        update gk_batch_scrape_job
+        set job_status = 'failed',
+            update_by = #{updateBy},
+            update_time = sysdate(),
+            remark = #{remark}
+        where job_id = #{jobId}
+          and job_status in ('pending', 'running')
+    </update>
+</mapper>

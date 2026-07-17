@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:include="include :: header('&#x524d;&#x7aef;&#x9884;&#x89c8;')" />
+    <style>
+        .preview-shell { max-width: 1120px; margin: 0 auto; }
+        .preview-hero { display: flex; gap: 24px; padding: 24px; border-radius: 18px; background: linear-gradient(135deg, #0f172a, #1e293b); color: #fff; }
+        .preview-cover { width: 220px; height: 300px; border-radius: 16px; object-fit: cover; background: #223042; flex: 0 0 220px; }
+        .preview-meta { flex: 1; min-width: 0; }
+        .preview-title { margin: 0 0 12px; font-size: 30px; line-height: 1.2; }
+        .preview-summary { margin: 0 0 16px; line-height: 1.8; color: rgba(255, 255, 255, 0.88); }
+        .preview-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+        .preview-tags span { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.14); font-size: 12px; }
+        .preview-card { margin-top: 18px; padding: 20px; border-radius: 16px; background: #fff; box-shadow: 0 10px 24px rgba(15, 23, 42, .08); }
+        .preview-card h3 { margin-top: 0; margin-bottom: 16px; }
+        .preview-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 18px; }
+        .preview-grid div { line-height: 1.7; color: #1f2937; }
+        .preview-gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+        .preview-gallery img { width: 100%; height: 170px; object-fit: cover; border-radius: 12px; background: #eef2f7; }
+        .preview-download { display: inline-flex; align-items: center; gap: 8px; margin-top: 6px; padding: 12px 18px; border-radius: 999px; background: #f59e0b; color: #111827; font-weight: 700; text-decoration: none; }
+        .preview-empty { color: #6b7280; }
+        .preview-link { word-break: break-all; color: #2563eb; }
+        .preview-download-meta { margin-top: 12px; display: grid; gap: 8px; }
+        .preview-download-meta p { margin: 0; }
+        @media (max-width: 768px) {
+            .preview-hero { flex-direction: column; }
+            .preview-cover { width: 100%; height: 240px; }
+            .preview-grid, .preview-gallery { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body class="gray-bg">
+<div class="wrapper wrapper-content preview-shell" th:if="${previewGame != null}">
+    <div class="preview-hero">
+        <img class="preview-cover"
+             th:if="${previewGame.coverUrl != null and previewGame.coverUrl != ''}"
+             th:src="@{/gk/game/media(url=${previewGame.coverUrl})}"
+             alt="&#x6e38;&#x620f;&#x5c01;&#x9762;">
+        <img class="preview-cover"
+             th:if="${(previewGame.coverUrl == null or previewGame.coverUrl == '') and previewGame.iconUrl != null and previewGame.iconUrl != ''}"
+             th:src="@{/gk/game/media(url=${previewGame.iconUrl})}"
+             alt="&#x6e38;&#x620f;&#x56fe;&#x6807;">
+        <div class="preview-meta">
+            <h1 class="preview-title" th:text="${previewGame.gameName}">&#x6e38;&#x620f;&#x540d;&#x79f0;</h1>
+            <p class="preview-summary"
+               th:text="${previewGame.summary != null and previewGame.summary != '' ? previewGame.summary : '&#x6682;&#x65e0;&#x7b80;&#x4ecb;'}">&#x6682;&#x65e0;&#x7b80;&#x4ecb;</p>
+            <div class="preview-tags">
+                <span th:text="${previewGame.gameTypeText != null and previewGame.gameTypeText != '' ? previewGame.gameTypeText : '&#x672a;&#x5206;&#x7c7b;'}">&#x7c7b;&#x578b;</span>
+                <span th:text="${previewGame.platformText != null and previewGame.platformText != '' ? previewGame.platformText : '&#x672a;&#x77e5;&#x5e73;&#x53f0;'}">&#x5e73;&#x53f0;</span>
+                <span th:text="${previewGame.languageText != null and previewGame.languageText != '' ? previewGame.languageText : '&#x672a;&#x77e5;&#x8bed;&#x8a00;'}">&#x8bed;&#x8a00;</span>
+                <span th:text="${previewGame.publishYear != null and previewGame.publishYear != '' ? previewGame.publishYear : '&#x672a;&#x77e5;&#x5e74;&#x4efd;'}">&#x5e74;&#x4efd;</span>
+                <span th:text="${previewGame.scoreValue != null ? previewGame.scoreValue : '&#x6682;&#x65e0;&#x8bc4;&#x5206;'}">&#x8bc4;&#x5206;</span>
+            </div>
+            <p><strong>&#x8865;&#x5168;&#x72b6;&#x6001;&#xff1a;</strong><span th:text="${previewGame.autoFillStatus != null ? previewGame.autoFillStatus : '-'}"></span></p>
+            <p><strong>&#x53d1;&#x5e03;&#x72b6;&#x6001;&#xff1a;</strong><span th:text="${previewGame.publishStatus != null ? previewGame.publishStatus : '-'}"></span></p>
+            <p><strong>&#x4e0b;&#x8f7d;&#x9884;&#x89c8;&#xff1a;</strong></p>
+            <a class="preview-download"
+               target="_blank"
+               rel="noopener noreferrer"
+               th:if="${previewGame.primaryDownloadUrl != null and previewGame.primaryDownloadUrl != ''}"
+               th:href="${previewGame.primaryDownloadUrl}">
+                &#x7acb;&#x5373;&#x6253;&#x5f00;&#x4e0b;&#x8f7d;&#x94fe;&#x63a5;
+            </a>
+            <span class="preview-empty"
+                  th:if="${previewGame.primaryDownloadUrl == null or previewGame.primaryDownloadUrl == ''}">&#x6682;&#x672a;&#x91c7;&#x96c6;&#x5230;&#x4e0b;&#x8f7d;&#x94fe;&#x63a5;</span>
+            <div class="preview-download-meta">
+                <p><strong>&#x4e0b;&#x8f7d;&#x5730;&#x5740;&#xff1a;</strong>
+                    <a class="preview-link"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       th:if="${previewGame.primaryDownloadUrl != null and previewGame.primaryDownloadUrl != ''}"
+                       th:href="${previewGame.primaryDownloadUrl}"
+                       th:text="${previewGame.primaryDownloadUrl}">&#x4e0b;&#x8f7d;&#x5730;&#x5740;</a>
+                    <span th:if="${previewGame.primaryDownloadUrl == null or previewGame.primaryDownloadUrl == ''}">-</span>
+                </p>
+                <p><strong>&#x4e0b;&#x8f7d;&#x63d0;&#x4f9b;&#x65b9;&#xff1a;</strong><span th:text="${previewGame.primaryDownloadProvider != null and previewGame.primaryDownloadProvider != '' ? previewGame.primaryDownloadProvider : '-'}"></span></p>
+                <p><strong>&#x63d0;&#x53d6;&#x7801;&#xff1a;</strong><span th:text="${previewGame.primaryExtractCode != null and previewGame.primaryExtractCode != '' ? previewGame.primaryExtractCode : '-'}"></span></p>
+            </div>
+        </div>
+    </div>
+
+    <div class="preview-card">
+        <h3>&#x8be6;&#x7ec6;&#x4fe1;&#x606f;</h3>
+        <div class="preview-grid">
+            <div><strong>&#x5206;&#x7c7b;&#xff1a;</strong><span th:text="${previewGame.categoryName != null and previewGame.categoryName != '' ? previewGame.categoryName : '-'}"></span></div>
+            <div><strong>&#x7248;&#x672c;&#xff1a;</strong><span th:text="${previewGame.initialVersionName != null and previewGame.initialVersionName != '' ? previewGame.initialVersionName : '-'}"></span></div>
+            <div><strong>&#x5927;&#x5c0f;&#xff1a;</strong><span th:text="${previewGame.initialFileSizeText != null and previewGame.initialFileSizeText != '' ? previewGame.initialFileSizeText : '-'}"></span></div>
+            <div><strong>&#x6765;&#x6e90;&#x7ad9;&#x70b9;&#xff1a;</strong><span th:text="${previewGame.sourceSiteName != null and previewGame.sourceSiteName != '' ? previewGame.sourceSiteName : '-'}"></span></div>
+            <div><strong>&#x5f00;&#x53d1;&#x5546;&#xff1a;</strong><span th:text="${previewGame.developerName != null and previewGame.developerName != '' ? previewGame.developerName : '-'}"></span></div>
+            <div><strong>&#x53d1;&#x884c;&#x5546;&#xff1a;</strong><span th:text="${previewGame.publisherName != null and previewGame.publisherName != '' ? previewGame.publisherName : '-'}"></span></div>
+            <div><strong>&#x91c7;&#x96c6;&#x65b9;&#x5f0f;&#xff1a;</strong><span th:text="${previewGame.sourceType != null and previewGame.sourceType != '' ? previewGame.sourceType : '-'}"></span></div>
+            <div>
+                <strong>&#x8be6;&#x60c5;&#x94fe;&#x63a5;&#xff1a;</strong>
+                <a class="preview-link"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   th:if="${previewGame.sourceUrl != null and previewGame.sourceUrl != ''}"
+                   th:href="${previewGame.sourceUrl}"
+                   th:text="${previewGame.sourceUrl}">&#x8be6;&#x60c5;&#x94fe;&#x63a5;</a>
+                <span th:if="${previewGame.sourceUrl == null or previewGame.sourceUrl == ''}">-</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="preview-card">
+        <h3>&#x8be6;&#x7ec6;&#x4ecb;&#x7ecd;</h3>
+        <p style="white-space: pre-line;"
+           th:text="${previewGame.description != null and previewGame.description != '' ? previewGame.description : '&#x6682;&#x65e0;&#x8be6;&#x7ec6;&#x4ecb;&#x7ecd;'}">&#x6682;&#x65e0;&#x8be6;&#x7ec6;&#x4ecb;&#x7ecd;</p>
+    </div>
+
+    <div class="preview-card" th:if="${previewScreenshots != null and !#lists.isEmpty(previewScreenshots)}">
+        <h3>&#x622a;&#x56fe;&#x9884;&#x89c8;</h3>
+        <div class="preview-gallery">
+            <img th:each="item : ${previewScreenshots}"
+                 th:src="@{/gk/game/media(url=${item})}"
+                 alt="&#x6e38;&#x620f;&#x622a;&#x56fe;">
+        </div>
+    </div>
+
+    <div class="preview-card" th:if="${latestFillRecord != null}">
+        <h3>&#x6700;&#x8fd1;&#x4e00;&#x6b21;&#x91c7;&#x96c6;&#x8bb0;&#x5f55;</h3>
+        <p><strong>&#x8bb0;&#x5f55; ID&#xff1a;</strong><span th:text="${latestFillRecord.fillRecordId}"></span></p>
+        <p><strong>&#x5339;&#x914d;&#x94fe;&#x63a5;&#xff1a;</strong><span th:text="${latestFillRecord.matchedUrl != null and latestFillRecord.matchedUrl != '' ? latestFillRecord.matchedUrl : '-'}"></span></p>
+        <p><strong>&#x8865;&#x5168;&#x72b6;&#x6001;&#xff1a;</strong><span th:text="${latestFillRecord.fillStatus}"></span></p>
+        <p><strong>&#x5ba1;&#x6838;&#x72b6;&#x6001;&#xff1a;</strong><span th:text="${latestFillRecord.reviewStatus}"></span></p>
+        <p><strong>&#x5ba1;&#x6838;&#x5907;&#x6ce8;&#xff1a;</strong><span th:text="${latestFillRecord.reviewNote != null and latestFillRecord.reviewNote != '' ? latestFillRecord.reviewNote : '-'}"></span></p>
+    </div>
+</div>
+</body>
+</html>

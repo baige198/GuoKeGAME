@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org" xmlns:shiro="http://www.pollix.at/thymeleaf/shiro">
+<head>
+    <th:block th:include="include :: header('&#x699C;&#x5355;&#x6761;&#x76EE;')" />
+</head>
+<body class="gray-bg">
+<div class="container-div">
+    <div class="row">
+        <div class="col-sm-12 search-collapse">
+            <form id="ranking-entry-form">
+                <input type="hidden" name="boardId" th:value="${boardId}">
+                <div class="select-list">
+                    <ul>
+                        <li th:if="${boardName != null and boardName != ''}">
+                            &#x6240;&#x5C5E;&#x699C;&#x5355;&#xFF1A;<span th:text="${boardName}"></span>
+                        </li>
+                        <li>
+                            &#x72B6;&#x6001;&#xFF1A;
+                            <select name="status">
+                                <option value="">&#x5168;&#x90E8;</option>
+                                <option value="0">&#x542F;&#x7528;</option>
+                                <option value="1">&#x505C;&#x7528;</option>
+                            </select>
+                        </li>
+                        <li>
+                            <a class="btn btn-primary btn-rounded btn-sm" onclick="$.table.search()"><i class="fa fa-search"></i>&nbsp;&#x641C;&#x7D22;</a>
+                            <a class="btn btn-warning btn-rounded btn-sm" onclick="$.form.reset()"><i class="fa fa-refresh"></i>&nbsp;&#x91CD;&#x7F6E;</a>
+                        </li>
+                    </ul>
+                </div>
+            </form>
+        </div>
+        <div class="btn-group-sm" id="toolbar" role="group">
+            <a class="btn btn-success" onclick="openAddEntry()" shiro:hasPermission="gk:rankingEntry:add"><i class="fa fa-plus"></i> &#x65B0;&#x589E;&#x6761;&#x76EE;</a>
+            <a class="btn btn-primary single disabled" onclick="$.operate.edit()" shiro:hasPermission="gk:rankingEntry:edit"><i class="fa fa-edit"></i> &#x4FEE;&#x6539;&#x6761;&#x76EE;</a>
+            <a class="btn btn-danger multiple disabled" onclick="$.operate.removeAll()" shiro:hasPermission="gk:rankingEntry:remove"><i class="fa fa-remove"></i> &#x5220;&#x9664;&#x6761;&#x76EE;</a>
+        </div>
+        <div class="col-sm-12 select-table table-striped">
+            <table id="bootstrap-table"></table>
+        </div>
+    </div>
+</div>
+<th:block th:include="include :: footer" />
+<script th:inline="javascript">
+    var editFlag = [[${@permission.hasPermi('gk:rankingEntry:edit')}]];
+    var removeFlag = [[${@permission.hasPermi('gk:rankingEntry:remove')}]];
+    var prefix = ctx + "gk/rankingEntry";
+    var defaultBoardId = [[${boardId}]];
+
+    function openAddEntry() {
+        var url = prefix + "/add";
+        if (defaultBoardId !== null && defaultBoardId !== '') {
+            url += "?boardId=" + defaultBoardId;
+        }
+        window.location.href = url;
+    }
+
+    function formatStatus(value) {
+        return value === "0" ? "\u542f\u7528" : "\u505c\u7528";
+    }
+
+    $(function() {
+        var options = {
+            url: prefix + "/list",
+            createUrl: prefix + "/add",
+            updateUrl: prefix + "/edit/{id}",
+            removeUrl: prefix + "/remove",
+            uniqueId: "entryId",
+            modalName: "\u699c\u5355\u6761\u76ee",
+            queryParams: function(params) {
+                params.boardId = defaultBoardId;
+                params.status = $("select[name='status']").val();
+                return params;
+            },
+            columns: [{
+                checkbox: true
+            }, {
+                field: "entryId",
+                title: "ID"
+            }, {
+                field: "rankNo",
+                title: "\u6392\u540d"
+            }, {
+                field: "boardName",
+                title: "\u699c\u5355\u540d\u79f0"
+            }, {
+                field: "gameName",
+                title: "\u6e38\u620f\u540d\u79f0"
+            }, {
+                field: "score",
+                title: "\u8bc4\u5206"
+            }, {
+                field: "manualWeight",
+                title: "\u6743\u91cd"
+            }, {
+                field: "status",
+                title: "\u72b6\u6001",
+                formatter: function(value) {
+                    return formatStatus(value);
+                }
+            }, {
+                field: "displayScene",
+                title: "\u5c55\u793a\u573a\u666f",
+                formatter: function(value) {
+                    return value === "upcoming" ? "\u6f5c\u529b\u65b0\u661f\u9884\u544a" : "\u4e3b\u699c\u663e\u793a";
+                }
+            }, {
+                field: "updateTime",
+                title: "\u66f4\u65b0\u65f6\u95f4"
+            }, {
+                title: "\u64cd\u4f5c",
+                align: "center",
+                formatter: function(value, row) {
+                    var actions = [];
+                    actions.push('<a class="btn btn-success btn-xs ' + editFlag + '" href="javascript:void(0)" onclick="$.operate.edit(\'' + row.entryId + '\')"><i class="fa fa-edit"></i> \u7f16\u8f91</a> ');
+                    actions.push('<a class="btn btn-danger btn-xs ' + removeFlag + '" href="javascript:void(0)" onclick="$.operate.remove(\'' + row.entryId + '\')"><i class="fa fa-remove"></i> \u5220\u9664</a>');
+                    return actions.join('');
+                }
+            }]
+        };
+        $.table.init(options);
+    });
+</script>
+</body>
+</html>

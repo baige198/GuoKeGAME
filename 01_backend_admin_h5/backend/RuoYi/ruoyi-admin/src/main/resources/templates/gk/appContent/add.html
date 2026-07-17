@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:include="include :: header('新增APP内容')" />
+</head>
+<body class="white-bg">
+<div class="wrapper wrapper-content animated fadeInRight ibox-content">
+    <form class="form-horizontal m" id="form-app-content-add">
+        <div class="form-group"><label class="col-sm-3 control-label is-required">名称：</label><div class="col-sm-8"><input name="contentName" class="form-control" type="text" required></div></div>
+        <div class="form-group"><label class="col-sm-3 control-label">类型：</label><div class="col-sm-8"><select name="contentType" class="form-control"><option value="mobile_game">手机游戏</option><option value="mobile_app">手机软件</option></select></div></div>
+        <div class="form-group"><label class="col-sm-3 control-label">分类：</label><div class="col-sm-8"><select name="categoryId" class="form-control"><option value="">未分类</option><option th:each="category : ${categories}" th:value="${category['category_id']}" th:text="${category['category_name']}"></option></select></div></div>
+        <div class="form-group"><label class="col-sm-3 control-label">简介：</label><div class="col-sm-8"><textarea name="summary" class="form-control" rows="3"></textarea></div></div>
+        <div class="form-group"><label class="col-sm-3 control-label">图标：</label><div class="col-sm-8"><input name="iconUrl" class="form-control" type="text"></div></div>
+        <div class="form-group"><label class="col-sm-3 control-label">封面：</label><div class="col-sm-8"><input name="coverUrl" class="form-control" type="text"></div></div>
+        <div class="form-group"><label class="col-sm-3 control-label">截图：</label><div class="col-sm-8"><textarea name="screenshotUrlsText" class="form-control" rows="4" placeholder="每行一张图"></textarea></div></div>
+        <div class="form-group"><label class="col-sm-3 control-label">标签：</label><div class="col-sm-8"><input name="tagText" class="form-control" type="text"></div></div>
+        <div class="form-group"><label class="col-sm-3 control-label">版本：</label><div class="col-sm-8"><input name="versionName" class="form-control" type="text"></div></div>
+        <div class="form-group"><label class="col-sm-3 control-label">大小：</label><div class="col-sm-8"><input name="fileSizeText" class="form-control" type="text"></div></div>
+        <div class="form-group"><label class="col-sm-3 control-label is-required">APK直链：</label><div class="col-sm-8"><input name="apkDownloadUrl" class="form-control" type="text" placeholder="用于APP内下载"></div></div>
+        <div class="form-group"><label class="col-sm-3 control-label">来源站点：</label><div class="col-sm-8"><input name="sourceSite" class="form-control" type="text"></div></div>
+        <div class="form-group"><label class="col-sm-3 control-label">来源链接：</label><div class="col-sm-8"><input name="sourceUrl" class="form-control" type="text"></div></div>
+        <div class="form-group"><label class="col-sm-3 control-label">状态：</label><div class="col-sm-8"><select name="publishStatus" class="form-control"><option value="draft">草稿</option><option value="published">发布</option><option value="offline">下架</option></select></div></div>
+    </form>
+</div>
+<th:block th:include="include :: footer" />
+<script>
+    var prefix = ctx + "gk/appContent";
+    $("#form-app-content-add").validate({ focusCleanup: true });
+    function submitHandler() {
+        if ($.validate.form()) {
+            $.operate.save(prefix + "/add", $('#form-app-content-add').serialize());
+        }
+    }
+</script>
+</body>
+</html>

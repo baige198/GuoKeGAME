@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org" xmlns:shiro="http://www.pollix.at/thymeleaf/shiro">
+<head>
+    <th:block th:include="include :: header('&#25209;&#37327;&#37319;&#38598;')" />
+    <style>
+        .batch-panel { padding: 18px; }
+        .batch-note { margin-top: 10px; color: #666; line-height: 1.8; }
+        .batch-meta { margin: 12px 0; color: #444; }
+        .batch-meta span { display: inline-block; margin-right: 16px; }
+        .batch-result { margin-top: 20px; }
+        .batch-table { margin-top: 12px; }
+        .batch-actions { margin-top: 15px; }
+        .jobs-panel { margin-top: 24px; }
+        .jobs-table td, .jobs-table th { vertical-align: middle !important; }
+        .job-progress { min-width: 220px; }
+        .job-items-panel { margin-top: 18px; }
+        .text-mono { font-family: Consolas, "Courier New", monospace; }
+        .nowrap { white-space: nowrap; }
+    </style>
+</head>
+<body class="gray-bg">
+<div class="wrapper wrapper-content animated fadeInRight batch-panel">
+    <div class="ibox">
+        <div class="ibox-title">
+            <h5>&#25209;&#37327;&#37319;&#38598;</h5>
+        </div>
+        <div class="ibox-content">
+            <form class="form-horizontal m" id="form-batch-scrape">
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">&#37319;&#38598;&#31449;&#28857;</label>
+                    <div class="col-sm-4">
+                        <select class="form-control" id="sourceSiteId" name="sourceSiteId">
+                            <option value="">&#35831;&#36873;&#25321;</option>
+                            <option th:each="site : ${sourceSites}" th:value="${site.sourceSiteId}" th:text="${site.siteName}"
+                                    th:attr="data-site-code=${site.siteCode},data-base-url=${site.baseUrl},data-search-url=${site.searchUrlTemplate}"></option>
+                        </select>
+                    </div>
+                    <label class="col-sm-2 control-label">&#39029;&#30721;</label>
+                    <div class="col-sm-4">
+                        <input class="form-control" id="requestedPageNo" name="requestedPageNo"
+                               placeholder="&#22635;&#20889;&#21518;&#23558;&#25353;&#31449;&#28857;&#35268;&#21017;&#33258;&#21160;&#29983;&#25104;&#21015;&#34920;&#39029;&#65292;&#20363;&#22914; 2" />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">&#21015;&#34920;&#39029;&#38142;&#25509;</label>
+                    <div class="col-sm-10">
+                        <input class="form-control" id="listPageUrl" name="listPageUrl"
+                               placeholder="&#20363;&#22914;&#65306;https://www.sjbyouxi.top/game/page/2" />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="col-sm-2 control-label">&#22810;&#39029;&#33539;&#22260;</label>
+                    <div class="col-sm-2">
+                        <input class="form-control" id="startPageNo" name="startPageNo" placeholder="&#36215;&#22987;&#39029;&#65292;&#20363; 1" />
+                    </div>
+                    <div class="col-sm-2">
+                        <input class="form-control" id="endPageNo" name="endPageNo" placeholder="&#32467;&#26463;&#39029;&#65292;&#20363; 10" />
+                    </div>
+                    <label class="col-sm-2 control-label">&#22810;&#31449;&#28857;</label>
+                    <div class="col-sm-4">
+                        <select class="form-control" id="multiSourceSiteIds" multiple size="4">
+                            <option th:each="site : ${sourceSites}" th:value="${site.sourceSiteId}" th:text="${site.siteName}"></option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group batch-actions">
+                    <div class="col-sm-10 col-sm-offset-2">
+                        <a class="btn btn-primary" onclick="previewBatchPage()" shiro:hasPermission="gk:batchScrape:preview">
+                            <i class="fa fa-search"></i> &#39044;&#35272;&#24403;&#21069;&#39029;
+                        </a>
+                        <a class="btn btn-success" onclick="createBatchJob()" shiro:hasPermission="gk:batchScrape:add">
+                            <i class="fa fa-plus"></i> &#21019;&#24314;&#25209;&#37327;&#20219;&#21153;
+                        </a>
+                        <a class="btn btn-info" onclick="createPageRangeJobs()" shiro:hasPermission="gk:batchScrape:add">
+                            <i class="fa fa-clone"></i> &#21019;&#24314;&#22810;&#39029;&#20219;&#21153;
+                        </a>
+                        <a class="btn btn-warning" onclick="createMultiSiteJobs()" shiro:hasPermission="gk:batchScrape:add">
+                            <i class="fa fa-random"></i> &#22810;&#31449;&#28857;&#21516;&#26102;&#37319;&#38598;
+                        </a>
+                        <a class="btn btn-default" onclick="loadRecentJobs(true)">
+                            <i class="fa fa-refresh"></i> &#21047;&#26032;&#20219;&#21153;
+                        </a>
+                    </div>
+                </div>
+            </form>
+
+            <div class="batch-note">
+                <div>&#24403;&#21069;&#38454;&#27573;&#65292;Vigame / SteamBK / &#28216;&#25103;&#20179;&#24211;&#31038; &#24050;&#25903;&#25345;&#65306;&#39044;&#35272; -&gt; &#21019;&#24314;&#20219;&#21153; -&gt; &#33258;&#21160;&#25191;&#34892; -&gt; &#36827;&#24230;&#22238;&#30475;&#12290;</div>
+                <div>&#25903;&#25345;&#21333;&#39029;&#12289;&#22810;&#39029;&#21644;&#22810;&#31449;&#28857;&#21516;&#26102;&#21019;&#24314;&#20219;&#21153;&#65307;TouchGal &#20837;&#24211;&#21518;&#20250;&#22266;&#23450;&#24402;&#20837; Galgame &#20998;&#31867;&#12290;</div>
+            </div>
+
+            <div class="batch-result" id="batch-result" style="display:none;">
+                <div class="batch-meta">
+                    <span><strong>&#31449;&#28857;&#65306;</strong><span id="meta-site"></span></span>
+                    <span><strong>&#39029;&#30721;&#65306;</strong><span id="meta-page"></span></span>
+                    <span><strong>&#25968;&#37327;&#65306;</strong><span id="meta-count"></span></span>
+                </div>
+                <div class="batch-note" id="meta-note"></div>
+                <table class="table table-bordered table-striped batch-table">
+                    <thead>
+                    <tr>
+                        <th style="width:80px;">#</th>
+                        <th>&#35814;&#24773;&#38142;&#25509;</th>
+                        <th style="width:280px;">&#26631;&#39064;</th>
+                    </tr>
+                    </thead>
+                    <tbody id="preview-body"></tbody>
+                </table>
+            </div>
+
+            <div class="jobs-panel">
+                <div class="row">
+                    <div class="col-sm-7">
+                        <h4 style="margin-top:0;">&#20219;&#21153;&#36827;&#24230;</h4>
+                    </div>
+                    <div class="col-sm-5 text-right">
+                        <span class="text-muted">&#25552;&#20132;&#20219;&#21153;&#21518;&#65292;&#31995;&#32479;&#20250;&#33258;&#21160;&#21047;&#26032;&#36827;&#24230;</span>
+                    </div>
+                </div>
+                <table class="table table-bordered table-hover jobs-table">
+                    <thead>
+                    <tr>
+                        <th style="width:70px;">ID</th>
+                        <th style="width:120px;">&#31449;&#28857;</th>
+                        <th>&#21015;&#34920;&#39029;</th>
+                        <th style="width:120px;">&#29366;&#24577;</th>
+                        <th class="job-progress" style="width:280px;">&#36827;&#24230;</th>
+                        <th style="width:180px;">&#32479;&#35745;</th>
+                        <th style="width:220px;">&#25805;&#20316;</th>
+                    </tr>
+                    </thead>
+                    <tbody id="jobs-body">
+                    <tr><td colspan="7" class="text-center text-muted">&#26242;&#26080;&#20219;&#21153;</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="job-items-panel" id="job-items-panel" style="display:none;">
+                <div class="row">
+                    <div class="col-sm-7">
+                        <h4 style="margin-top:0;">&#20219;&#21153;&#26126;&#32454; <span id="job-items-title" class="text-muted"></span></h4>
+                    </div>
+                    <div class="col-sm-5 text-right">
+                        <a class="btn btn-default btn-xs" onclick="closeItemsPanel()">
+                            <i class="fa fa-times"></i> &#20851;&#38381;
+                        </a>
+                    </div>
+                </div>
+                <table class="table table-bordered table-striped">
+                    <thead>
+                    <tr>
+                        <th style="width:70px;">#</th>
+                        <th>&#35814;&#24773;&#38142;&#25509;</th>
+                        <th style="width:180px;">&#26631;&#39064;</th>
+                        <th style="width:120px;">&#29366;&#24577;</th>
+                        <th style="width:110px;">Game ID</th>
+                        <th style="width:260px;">&#38169;&#35823;&#20449;&#24687;</th>
+                    </tr>
+                    </thead>
+                    <tbody id="job-items-body">
+                    <tr><td colspan="6" class="text-center text-muted">&#26242;&#26080;&#26126;&#32454;</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<th:block th:include="include :: footer" />
+<script th:inline="javascript">
+    var prefix = ctx + "gk/batchScrape";
+    var latestPreview = null;
+    var selectedJobId = null;
+    var jobsTimer = null;
+    // Batch task actions still keep server-side permission checks.
+    // We keep the client-side flags explicit here to avoid Thymeleaf/shiro
+    // helper inconsistencies that can hide action buttons after deployment.
+    var processPerm = true;
+    var viewPerm = true;
+    var autoFilledListUrl = "";
+
+    function defaultListUrl(option) {
+        var siteCode = (option.data("site-code") || "").toLowerCase();
+        var baseUrl = option.data("base-url") || "";
+        if (!baseUrl) {
+            return "";
+        }
+        baseUrl = baseUrl.replace(/\/+$/, "");
+        if (siteCode === "vigame") {
+            return baseUrl + "/game";
+        }
+        if (siteCode === "touchgal") {
+            return baseUrl + "/galgame";
+        }
+        if (siteCode === "steambk") {
+            return baseUrl + "/pcgame?o=update";
+        }
+        if (siteCode === "ycyshe") {
+            return baseUrl + "/pcgame";
+        }
+        return baseUrl + "/";
+    }
+
+    function refreshListUrl(force) {
+        var option = $("#sourceSiteId option:selected");
+        var url = defaultListUrl(option);
+        if (!url) {
+            return;
+        }
+        var current = $.trim($("#listPageUrl").val());
+        if (force || !current || current === autoFilledListUrl) {
+            $("#listPageUrl").val(url);
+            autoFilledListUrl = url;
+        }
+    }
+
+    $("#sourceSiteId").on("change", function() {
+        refreshListUrl(true);
+    });
+
+    $(function() {
+        refreshListUrl(false);
+    });
+
+    function buildPayload() {
+        return {
+            sourceSiteId: $("#sourceSiteId").val(),
+            listPageUrl: $("#listPageUrl").val(),
+            requestedPageNo: $("#requestedPageNo").val()
+        };
+    }
+
+    function buildRangePayload() {
+        return {
+            sourceSiteId: $("#sourceSiteId").val(),
+            listPageUrl: $("#listPageUrl").val(),
+            startPageNo: $("#startPageNo").val() || $("#requestedPageNo").val() || 1,
+            endPageNo: $("#endPageNo").val() || $("#startPageNo").val() || $("#requestedPageNo").val() || 1
+        };
+    }
+
+    function previewBatchPage() {
+        $.modal.loading("&#27491;&#22312;&#20998;&#26512;&#24403;&#21069;&#21015;&#34920;&#39029;...");
+        $.post(prefix + "/preview", buildPayload(), function(result) {
+            $.modal.closeLoading();
+            if (result.code !== 0) {
+                $.modal.alertError(result.msg || "Preview failed.");
+                return;
+            }
+            latestPreview = result.data || result;
+            renderPreview(latestPreview);
+        }).fail(function(xhr) {
+            handleRequestFailure(xhr, "Preview failed.");
+        });
+    }
+
+    function createBatchJob() {
+        $.modal.loading("&#27491;&#22312;&#21019;&#24314;&#25209;&#37327;&#20219;&#21153;...");
+        $.post(prefix + "/create", buildPayload(), function(result) {
+            $.modal.closeLoading();
+            if (result.code !== 0) {
+                $.modal.alertError(result.msg || "Create failed.");
+                return;
+            }
+            var job = result.job || {};
+            selectedJobId = result.jobId || job.jobId || null;
+            $.modal.msgSuccess((result.msg || "Create success.") + " ID: " + selectedJobId);
+            loadRecentJobs(true);
+            if (selectedJobId) {
+                loadJobItems(selectedJobId);
+            }
+        }).fail(function(xhr) {
+            handleRequestFailure(xhr, "Create failed.");
+        });
+    }
+
+    function createPageRangeJobs() {
+        $.modal.loading("&#27491;&#22312;&#21019;&#24314;&#22810;&#39029;&#37319;&#38598;&#20219;&#21153;...");
+        $.post(prefix + "/createPages", buildRangePayload(), function(result) {
+            $.modal.closeLoading();
+            if (result.code !== 0) {
+                $.modal.alertError(result.msg || "Create failed.");
+                return;
+            }
+            $.modal.msgSuccess((result.msg || "Create success.") + " &#25968;&#37327;: " + (result.count || 0));
+            loadRecentJobs(true);
+        }).fail(function(xhr) {
+            handleRequestFailure(xhr, "Create failed.");
+        });
+    }
+
+    function createMultiSiteJobs() {
+        var selected = $("#multiSourceSiteIds").val() || [];
+        if (!selected.length && $("#sourceSiteId").val()) {
+            selected = [$("#sourceSiteId").val()];
+        }
+        $.modal.loading("&#27491;&#22312;&#21019;&#24314;&#22810;&#31449;&#28857;&#37319;&#38598;&#20219;&#21153;...");
+        $.post(prefix + "/createMulti", {
+            sourceSiteIds: selected.join(","),
+            startPageNo: $("#startPageNo").val() || $("#requestedPageNo").val() || 1,
+            endPageNo: $("#endPageNo").val() || $("#startPageNo").val() || $("#requestedPageNo").val() || 1
+        }, function(result) {
+            $.modal.closeLoading();
+            if (result.code !== 0) {
+                $.modal.alertError(result.msg || "Create failed.");
+                return;
+            }
+            $.modal.msgSuccess((result.msg || "Create success.") + " &#25968;&#37327;: " + (result.count || 0));
+            loadRecentJobs(true);
+        }).fail(function(xhr) {
+            handleRequestFailure(xhr, "Create failed.");
+        });
+    }
+
+    function renderPreview(preview) {
+        $("#batch-result").show();
+        $("#meta-site").text(preview.siteName || preview.siteCode || "-");
+        $("#meta-page").text(preview.detectedPageLabel || preview.requestedPageNo || "-");
+        $("#meta-count").text((preview.items || []).length);
+        $("#meta-note").text(preview.note || "");
+
+        var rows = [];
+        $.each(preview.items || [], function(index, item) {
+            rows.push(
+                "<tr>"
+                + "<td>" + (index + 1) + "</td>"
+                + "<td><a href='" + escapeHtml(item.detailUrl || "") + "' target='_blank'>" + escapeHtml(item.detailUrl || "-") + "</a></td>"
+                + "<td>" + escapeHtml(item.itemTitle || "-") + "</td>"
+                + "</tr>"
+            );
+        });
+        $("#preview-body").html(rows.length ? rows.join("") : "<tr><td colspan='3' class='text-center text-muted'>&#26410;&#35782;&#21035;&#21040;&#35814;&#24773;&#38142;&#25509;</td></tr>");
+    }
+
+    function loadRecentJobs(showLoading) {
+        if (showLoading) {
+            $.modal.loading("&#27491;&#22312;&#21047;&#26032;&#20219;&#21153;&#36827;&#24230;...");
+        }
+        $.post(prefix + "/jobs", { limit: 20 }, function(result) {
+            if (showLoading) {
+                $.modal.closeLoading();
+            }
+            if (result.code !== 0) {
+                if (showLoading) {
+                    $.modal.alertError(result.msg || "Load jobs failed.");
+                }
+                return;
+            }
+            renderJobs(result.data || []);
+            if (selectedJobId) {
+                refreshJobItemsSilently(selectedJobId);
+            }
+        }).fail(function(xhr) {
+            if (showLoading) {
+                handleRequestFailure(xhr, "Load jobs failed.");
+            }
+        });
+    }
+
+    function renderJobs(jobs) {
+        var rows = [];
+        $.each(jobs || [], function(index, job) {
+            var total = toNumber(job.totalItems);
+            var success = toNumber(job.successCount);
+            var failed = toNumber(job.failedCount);
+            var skipped = toNumber(job.skippedCount);
+            var handled = success + failed + skipped;
+            var percent = total > 0 ? Math.min(100, Math.round((handled / total) * 100)) : 0;
+            var canStart = (job.jobStatus === "pending" || job.jobStatus === "failed") && processPerm;
+            var canDelete = processPerm || viewPerm;
+
+            rows.push(
+                "<tr>"
+                + "<td class='nowrap'>" + job.jobId + "</td>"
+                + "<td>" + escapeHtml(job.siteName || job.siteCode || "-") + "</td>"
+                + "<td class='text-mono'>" + escapeHtml(job.listPageUrl || "-") + "</td>"
+                + "<td>" + renderJobStatus(job.jobStatus, handled, total) + "</td>"
+                + "<td>"
+                + "  <div class='progress progress-striped " + (job.jobStatus === "running" ? "active" : "") + "' style='margin-bottom:6px;'>"
+                + "    <div class='progress-bar progress-bar-success' role='progressbar' aria-valuenow='" + percent + "' aria-valuemin='0' aria-valuemax='100' style='width:" + percent + "%;'>"
+                +          percent + "%"
+                + "    </div>"
+                + "  </div>"
+                + "  <div class='text-muted'>" + handled + "/" + total + "</div>"
+                + "</td>"
+                + "<td><div>&#25104;&#21151;&#65306;" + success + "</div><div>&#22833;&#36133;&#65306;" + failed + " / &#36339;&#36807;&#65306;" + skipped + "</div></td>"
+                + "<td>"
+                + "  <a class='btn btn-info btn-xs' onclick='loadJobItems(" + job.jobId + ")'><i class='fa fa-list'></i> &#26126;&#32454;</a> "
+                + (canStart ? "<a class='btn btn-warning btn-xs' onclick='startJob(" + job.jobId + ")'><i class='fa fa-play'></i> &#21551;&#21160;</a> " : "")
+                + (canDelete ? "<a class='btn btn-danger btn-xs' onclick='deleteJob(" + job.jobId + ")'><i class='fa fa-trash'></i> &#21024;&#38500;</a> " : "")
+                + "</td>"
+                + "</tr>"
+                + "<tr>"
+                + "  <td></td>"
+                + "  <td colspan='6' class='text-muted'>Page: " + escapeHtml(job.detectedPageLabel || job.requestedPageNo || "-")
+                +      " &nbsp; | &nbsp; Remark: " + escapeHtml(job.remark || "-") + "</td>"
+                + "</tr>"
+            );
+        });
+
+        $("#jobs-body").html(rows.length ? rows.join("") : "<tr><td colspan='7' class='text-center text-muted'>&#26242;&#26080;&#20219;&#21153;</td></tr>");
+    }
+
+    function loadJobItems(jobId) {
+        selectedJobId = jobId;
+        $("#job-items-panel").show();
+        $("#job-items-title").text("#" + jobId);
+        $("#job-items-body").html("<tr><td colspan='6' class='text-center text-muted'>&#27491;&#22312;&#21152;&#36733;&#26126;&#32454;...</td></tr>");
+        $.get(prefix + "/job/" + jobId + "/items", function(result) {
+            if (result.code !== 0) {
+                $.modal.alertError(result.msg || "Load items failed.");
+                return;
+            }
+            renderJobItems(jobId, result.data || []);
+        }).fail(function(xhr) {
+            $("#job-items-body").html("<tr><td colspan='6' class='text-center text-danger'>&#26126;&#32454;&#21152;&#36733;&#22833;&#36133;&#65292;&#35831;&#31245;&#21518;&#37325;&#35797;</td></tr>");
+            handleRequestFailure(xhr, "Load items failed.");
+        });
+    }
+
+    function refreshJobItemsSilently(jobId) {
+        $.get(prefix + "/job/" + jobId + "/items", function(result) {
+            if (result.code === 0) {
+                renderJobItems(jobId, result.data || []);
+            }
+        });
+    }
+
+    function renderJobItems(jobId, items) {
+        $("#job-items-title").text("#" + jobId);
+        var rows = [];
+        $.each(items || [], function(index, item) {
+            rows.push(
+                "<tr>"
+                + "<td>" + (index + 1) + "</td>"
+                + "<td class='text-mono'><a href='" + escapeHtml(item.detailUrl || "") + "' target='_blank'>" + escapeHtml(item.detailUrl || "-") + "</a></td>"
+                + "<td>" + escapeHtml(item.itemTitle || "-") + "</td>"
+                + "<td>" + renderItemStatus(item.itemStatus) + "</td>"
+                + "<td>" + (item.createdGameId || "-") + "</td>"
+                + "<td>" + escapeHtml(item.errorMessage || "-") + "</td>"
+                + "</tr>"
+            );
+        });
+        $("#job-items-body").html(rows.length ? rows.join("") : "<tr><td colspan='6' class='text-center text-muted'>&#26242;&#26080;&#26126;&#32454;</td></tr>");
+    }
+
+    function startJob(jobId) {
+        $.modal.loading("&#27491;&#22312;&#21551;&#21160;&#20219;&#21153;...");
+        $.post(prefix + "/start", { jobId: jobId }, function(result) {
+            $.modal.closeLoading();
+            if (result.code !== 0) {
+                $.modal.alertError(result.msg || "Start failed.");
+                return;
+            }
+            selectedJobId = jobId;
+            $.modal.msgSuccess(result.msg || "Started.");
+            loadRecentJobs(true);
+            loadJobItems(jobId);
+        }).fail(function(xhr) {
+            handleRequestFailure(xhr, "Start failed.");
+        });
+    }
+
+    function deleteJob(jobId) {
+        $.modal.confirm("&#30830;&#23450;&#21024;&#38500;&#36825;&#26465;&#20219;&#21153;&#21527;&#65311;&#21024;&#38500;&#21518;&#20250;&#31435;&#21363;&#20174;&#21015;&#34920;&#20013;&#31227;&#38500;&#65292;&#36816;&#34892;&#20013;&#20219;&#21153;&#20250;&#23613;&#24555;&#20013;&#26029;&#12290;", function() {
+            $.modal.loading("&#27491;&#22312;&#21024;&#38500;&#20219;&#21153;...");
+            $.post(prefix + "/delete", { jobId: jobId }, function(result) {
+                $.modal.closeLoading();
+                if (result.code !== 0) {
+                    $.modal.alertError(result.msg || "Delete failed.");
+                    return;
+                }
+                if (selectedJobId === jobId) {
+                    closeItemsPanel();
+                }
+                $.modal.msgSuccess(result.msg || "Deleted.");
+                loadRecentJobs(true);
+            }).fail(function(xhr) {
+                handleRequestFailure(xhr, "Delete failed.");
+            });
+        });
+    }
+
+    function closeItemsPanel() {
+        selectedJobId = null;
+        $("#job-items-panel").hide();
+    }
+
+    function renderJobStatus(status, handled, total) {
+        if (status === "pending" && handled === 0) {
+            status = "queued";
+        } else if (status === "pending" && handled > 0 && handled < total) {
+            status = "running";
+        }
+        var map = {
+            queued: "<span class='label label-default'>&#25490;&#38431;&#20013;</span>",
+            pending: "<span class='label label-default'>&#24453;&#25191;&#34892;</span>",
+            running: "<span class='label label-primary'>&#25191;&#34892;&#20013;</span>",
+            completed: "<span class='label label-success'>&#24050;&#23436;&#25104;</span>",
+            failed: "<span class='label label-danger'>&#24050;&#22833;&#36133;</span>",
+            cancelled: "<span class='label label-warning'>&#24050;&#20013;&#26029;</span>"
+        };
+        return map[status] || ("<span class='label label-info'>" + escapeHtml(status || "-") + "</span>");
+    }
+
+    function renderItemStatus(status) {
+        var map = {
+            pending: "<span class='label label-default'>&#24453;&#25191;&#34892;</span>",
+            running: "<span class='label label-primary'>&#25191;&#34892;&#20013;</span>",
+            success: "<span class='label label-success'>&#25104;&#21151;</span>",
+            failed: "<span class='label label-danger'>&#22833;&#36133;</span>",
+            skipped: "<span class='label label-warning'>&#24050;&#36339;&#36807;</span>",
+            cancelled: "<span class='label label-default'>&#24050;&#20013;&#26029;</span>"
+        };
+        return map[status] || ("<span class='label label-info'>" + escapeHtml(status || "-") + "</span>");
+    }
+
+    function toNumber(value) {
+        return value ? Number(value) : 0;
+    }
+
+    function escapeHtml(value) {
+        return String(value == null ? "" : value)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    }
+
+    function handleRequestFailure(xhr, fallbackMessage) {
+        $.modal.closeLoading();
+        var response = xhr && xhr.responseJSON ? xhr.responseJSON : null;
+        var message = fallbackMessage;
+        if (response && response.msg) {
+            message = response.msg;
+        } else if (xhr && xhr.responseText) {
+            try {
+                var parsed = JSON.parse(xhr.responseText);
+                if (parsed.msg) {
+                    message = parsed.msg;
+                }
+            } catch (e) {
+                message = fallbackMessage;
+            }
+        }
+        $.modal.alertError(message || "Request failed.");
+    }
+
+    $(function() {
+        loadRecentJobs(false);
+        jobsTimer = window.setInterval(function() {
+            loadRecentJobs(false);
+        }, 3000);
+    });
+</script>
+</body>
+</html>

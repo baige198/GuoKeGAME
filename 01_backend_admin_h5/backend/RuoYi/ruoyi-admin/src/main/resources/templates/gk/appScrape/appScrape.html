@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org" xmlns:shiro="http://www.pollix.at/thymeleaf/shiro">
+<head>
+    <th:block th:include="include :: header('APP批量采集')" />
+    <style>
+        .scrape-panel { padding: 18px; background: #fff; border-radius: 4px; margin-bottom: 12px; }
+        .scrape-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+        .scrape-status { margin-left: 10px; color: #777; }
+        .auth-panel { padding: 16px 18px; background: #fff; border-radius: 4px; margin-bottom: 12px; }
+        .auth-title { font-weight: 700; margin-bottom: 10px; color: #333; }
+        .auth-tip { color: #888; font-size: 12px; margin-top: 6px; }
+        .auth-badge { display: inline-block; margin-left: 8px; padding: 2px 7px; border-radius: 10px; background: #f3f3f4; color: #888; font-size: 12px; }
+        .auth-badge.ok { background: #e8f7f0; color: #1ab394; }
+        .apk-ok { color: #1ab394; font-weight: 700; }
+        .apk-miss { color: #f8ac59; font-weight: 700; }
+    </style>
+</head>
+<body class="gray-bg">
+<div class="container-div">
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="scrape-panel">
+                <form class="form-horizontal" id="app-scrape-form">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">资源站：</label>
+                        <div class="col-sm-3">
+                            <select name="sourceKey" class="form-control">
+                                <option value="87g">87G 手游</option>
+                                <option value="doyo">逗游手游</option>
+                                <option value="wankr">玩客网</option>
+                                <option value="ghxi">果核剥壳安卓软件</option>
+                            </select>
+                        </div>
+                        <label class="col-sm-1 control-label">单页：</label>
+                        <div class="col-sm-2">
+                            <input name="requestedPageNo" class="form-control" type="number" min="1" value="1">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">采集页数：</label>
+                        <div class="col-sm-2">
+                            <input name="startPageNo" class="form-control" type="number" min="1" value="1" placeholder="起始页">
+                        </div>
+                        <label class="col-sm-1 control-label" style="text-align:center;">到</label>
+                        <div class="col-sm-2">
+                            <input name="endPageNo" class="form-control" type="number" min="1" value="1" placeholder="结束页">
+                        </div>
+                        <div class="col-sm-4">
+                            <p class="form-control-static text-muted">支持 87G、逗游、玩客网、GHXi，单次最多 100 页。</p>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label is-required">列表链接：</label>
+                        <div class="col-sm-8">
+                            <input name="listPageUrl" class="form-control" type="text" required value="https://www.87g.com/youxi/g-33-2-0-0-0-1.html">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="col-sm-offset-2 col-sm-8 scrape-actions">
+                            <a class="btn btn-primary" onclick="previewAppScrape()" shiro:hasPermission="gk:appScrape:preview"><i class="fa fa-search"></i> 预览</a>
+                            <a class="btn btn-success" onclick="importAppScrape()" shiro:hasPermission="gk:appScrape:import"><i class="fa fa-cloud-download"></i> 导入</a>
+                            <a class="btn btn-warning" onclick="window.location.href = ctx + 'gk/appScrape/tasks'" shiro:hasPermission="gk:appScrape:view"><i class="fa fa-history"></i> 任务记录</a>
+                            <a class="btn btn-info" onclick="window.location.href = ctx + 'gk/appContent'"><i class="fa fa-list"></i> APP内容</a>
+                            <span id="scrape-status" class="scrape-status"></span>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div class="col-sm-12">
+            <div class="auth-panel">
+                <div class="auth-title">
+                    GHXi 直链登录态
+                    <span id="ghxi-cookie-badge" class="auth-badge">Cookie未配置</span>
+                    <span id="ghxi-pass-badge" class="auth-badge">账号未配置</span>
+                </div>
+                <form class="form-horizontal" id="ghxi-auth-form">
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">登录Cookie：</label>
+                        <div class="col-sm-8">
+                            <textarea name="cookie" class="form-control" rows="2" placeholder="可选，粘贴已登录后的 GHXi Cookie；留空则使用下方账号自动登录"></textarea>
+                            <div class="auth-tip">Cookie 或账号二选一即可；直链仍按源站账号权限返回。</div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="col-sm-2 control-label">账号：</label>
+                        <div class="col-sm-3">
+                            <input name="username" class="form-control" type="text" placeholder="GHXi 登录账号">
+                        </div>
+                        <label class="col-sm-1 control-label">密码：</label>
+                        <div class="col-sm-3">
+                            <input name="password" class="form-control" type="password" placeholder="留空则不修改已保存密码">
+                        </div>
+                        <div class="col-sm-2">
+                            <a class="btn btn-primary" onclick="saveGhxiAuth()" shiro:hasPermission="gk:appScrape:import"><i class="fa fa-save"></i> 保存登录态</a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div class="col-sm-12 select-table table-striped">
+            <table id="bootstrap-table"></table>
+        </div>
+    </div>
+</div>
+<th:block th:include="include :: footer" />
+<script>
+    var prefix = ctx + "gk/appScrape";
+    var previewRows = [];
+
+    function setStatus(text) {
+        $("#scrape-status").text(text || "");
+    }
+
+    function getPageRange() {
+        var requested = parseInt($("input[name='requestedPageNo']").val() || "1", 10);
+        var startPage = parseInt($("input[name='startPageNo']").val() || requested || "1", 10);
+        var endPage = parseInt($("input[name='endPageNo']").val() || startPage, 10);
+        if (!startPage || startPage < 1) startPage = 1;
+        if (!endPage || endPage < 1) endPage = startPage;
+        if (endPage < startPage) {
+            var tempPage = startPage;
+            startPage = endPage;
+            endPage = tempPage;
+        }
+        $("input[name='requestedPageNo']").val(startPage);
+        $("input[name='startPageNo']").val(startPage);
+        $("input[name='endPageNo']").val(endPage);
+        return { start: startPage, end: endPage };
+    }
+
+    function initPreviewTable(rows) {
+        previewRows = rows || [];
+        $("#bootstrap-table").bootstrapTable("destroy");
+        $("#bootstrap-table").bootstrapTable({
+            data: previewRows,
+            pagination: true,
+            pageSize: 10,
+            columns: [{
+                field: "pageNo",
+                title: "页码"
+            }, {
+                field: "contentName",
+                title: "名称"
+            }, {
+                field: "categoryName",
+                title: "分类"
+            }, {
+                field: "fileSizeText",
+                title: "大小"
+            }, {
+                field: "apkDownloadUrl",
+                title: "APK直链",
+                formatter: function(value) { return value ? '<span class="apk-ok">已解析</span>' : '<span class="apk-miss">导入时尝试解析</span>'; }
+            }, {
+                field: "sourceSite",
+                title: "来源"
+            }, {
+                field: "sourceUrl",
+                title: "详情页",
+                formatter: function(value) { return value ? '<a href="' + value + '" target="_blank">打开</a>' : "-"; }
+            }, {
+                field: "iconUrl",
+                title: "图标",
+                formatter: function(value) { return value ? '<a href="' + value + '" target="_blank">查看</a>' : "-"; }
+            }]
+        });
+    }
+
+    function previewAppScrape() {
+        var range = getPageRange();
+        if (range.end - range.start > 99) {
+            $.modal.alertWarning("单次最多预览 100 页，请缩小页码范围。");
+            return;
+        }
+        setStatus("正在预览第 " + range.start + " 到 " + range.end + " 页...");
+        $.operate.post(prefix + "/preview", $("#app-scrape-form").serialize(), function(result) {
+            var rows = result && result.data ? result.data : [];
+            initPreviewTable(rows);
+            setStatus("预览完成：第 " + range.start + " 到 " + range.end + " 页，共 " + rows.length + " 条。导入时会继续解析详情页和 APK 直链。");
+        });
+    }
+
+    function importAppScrape() {
+        var range = getPageRange();
+        if (range.end - range.start > 99) {
+            $.modal.alertWarning("单次最多采集 100 页，请缩小页码范围。");
+            return;
+        }
+        setStatus("正在导入第 " + range.start + " 到 " + range.end + " 页，并解析详情页，请稍等...");
+        $.operate.post(prefix + "/import", $("#app-scrape-form").serialize(), function(result) {
+            var data = result && result.data ? result.data : {};
+            initPreviewTable(data.items || []);
+            var taskText = data.task_ids && data.task_ids.length ? data.task_ids.join(",") : (data.task_id || "-");
+            setStatus("导入完成：页数 " + (data.page_count || 1) + "，任务 #" + taskText + "，新增 " + (data.inserted || 0) + "，更新 " + (data.updated || 0) + "，草稿 " + (data.draft || 0) + "，待处理 " + (data.failed || 0) + "。");
+        });
+    }
+
+    function loadGhxiAuth() {
+        $.post(prefix + "/ghxiAuth", {}, function(result) {
+            var data = result && result.data ? result.data : {};
+            $("input[name='username']").val(data.username || "");
+            $("#ghxi-cookie-badge")
+                .toggleClass("ok", data.cookieConfigured === "1")
+                .text(data.cookieConfigured === "1" ? "Cookie已配置" : "Cookie未配置");
+            $("#ghxi-pass-badge")
+                .toggleClass("ok", data.passwordConfigured === "1")
+                .text(data.passwordConfigured === "1" ? "账号密码已配置" : "账号未配置");
+        });
+    }
+
+    function saveGhxiAuth() {
+        $.operate.post(prefix + "/ghxiAuth/save", $("#ghxi-auth-form").serialize(), function() {
+            $("textarea[name='cookie']").val("");
+            $("input[name='password']").val("");
+            loadGhxiAuth();
+            $.modal.msgSuccess("GHXi 登录态已保存");
+        });
+    }
+
+    $(function() {
+        var defaultUrls = {
+            "87g": "https://www.87g.com/youxi/g-33-2-0-0-0-1.html",
+            "doyo": "https://www.doyo.cn/game/0-1-3.html",
+            "wankr": "https://www.wankr.com.cn/gamecenter/0-1-1.html",
+            "ghxi": "https://www.ghxi.com/category/all/android"
+        };
+        $("select[name='sourceKey']").on("change", function() {
+            var url = defaultUrls[$(this).val()];
+            if (url) {
+                $("input[name='listPageUrl']").val(url);
+            }
+            $("input[name='requestedPageNo']").val(1);
+            $("input[name='startPageNo']").val(1);
+            $("input[name='endPageNo']").val(1);
+        });
+        loadGhxiAuth();
+        initPreviewTable([]);
+    });
+</script>
+</body>
+</html>

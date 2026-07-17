@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:include="include :: header('&#x7F16;&#x8F91;&#x8F6E;&#x64AD;&#x56FE;')" />
+    <th:block th:include="include :: datetimepicker-css" />
+    <th:block th:include="include :: bootstrap-fileinput-css" />
+    <style>
+        .remote-form-tip {
+            color: #8a97a6;
+            margin-top: 6px;
+            line-height: 1.7;
+        }
+        .remote-preview-panel {
+            margin-top: 12px;
+            padding: 12px;
+            border: 1px solid #e7eaec;
+            border-radius: 8px;
+            background: #fafcff;
+        }
+        .remote-preview-title {
+            margin-bottom: 8px;
+            font-size: 12px;
+            color: #7f8c98;
+        }
+        .remote-preview-box {
+            width: 100%;
+            max-width: 360px;
+            min-height: 180px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            overflow: hidden;
+            background: linear-gradient(160deg, #edf7f6, #f9fcfc);
+        }
+        .remote-preview-box img {
+            width: 100%;
+            display: none;
+        }
+        .remote-preview-empty {
+            padding: 24px 18px;
+            text-align: center;
+            color: #93a1af;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+    </style>
+</head>
+<body class="white-bg">
+<div class="wrapper wrapper-content animated fadeInRight ibox-content">
+    <form class="form-horizontal m" id="form-remote-banner-edit" th:object="${banner}">
+        <input name="bannerId" th:field="*{bannerId}" type="hidden">
+        <input name="imageSourceType" th:field="*{imageSourceType}" type="hidden">
+        <div class="form-group">
+            <label class="col-sm-3 control-label is-required">&#x6807;&#x9898;&#xFF1A;</label>
+            <div class="col-sm-8"><input name="bannerTitle" th:field="*{bannerTitle}" class="form-control" type="text" required maxlength="64"></div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x6807;&#x7B7E;&#xFF1A;</label>
+            <div class="col-sm-8"><input name="bannerLabel" th:field="*{bannerLabel}" class="form-control" type="text" maxlength="20"></div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x6458;&#x8981;&#xFF1A;</label>
+            <div class="col-sm-8"><textarea name="bannerSummary" class="form-control" rows="3" th:field="*{bannerSummary}"></textarea></div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x6765;&#x6E90;&#x7C7B;&#x578B;&#xFF1A;</label>
+            <div class="col-sm-8">
+                <select name="sourceType" class="form-control" th:field="*{sourceType}" onchange="toggleBannerSource(this.value)">
+                    <option value="custom">&#x81EA;&#x5B9A;&#x4E49;&#x5E7F;&#x544A;</option>
+                    <option value="game">&#x7ED1;&#x5B9A;&#x6E38;&#x620F;&#x6570;&#x636E;</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group" id="linked-game-group">
+            <label class="col-sm-3 control-label">&#x5173;&#x8054;&#x6E38;&#x620F;&#xFF1A;</label>
+            <div class="col-sm-8">
+                <select name="linkedGameId" class="form-control" th:field="*{linkedGameId}">
+                    <option value="">&#x8BF7;&#x9009;&#x62E9;&#x6E38;&#x620F;</option>
+                    <option th:each="game : ${games}" th:value="${game.gameId}" th:text="|${game.gameId} - ${game.gameName}|"></option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x56FE;&#x7247;&#x5730;&#x5740;&#xFF1A;</label>
+            <div class="col-sm-8">
+                <input id="remoteBannerImageUrl" name="imageUrl" th:field="*{imageUrl}" class="form-control" type="text">
+                <div class="remote-preview-panel">
+                    <div class="remote-preview-title">&#x8F6E;&#x64AD;&#x56FE;&#x9884;&#x89C8;</div>
+                    <div class="remote-preview-box">
+                        <img id="remoteBannerPreviewImage" alt="preview">
+                        <div id="remoteBannerPreviewEmpty" class="remote-preview-empty">&#x6682;&#x65E0;&#x53EF;&#x9884;&#x89C8;&#x7684;&#x8F6E;&#x64AD;&#x56FE;</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x672C;&#x5730;&#x4E0A;&#x4F20;&#xFF1A;</label>
+            <div class="col-sm-8">
+                <div class="file-loading">
+                    <input id="remoteBannerUpload" name="file" type="file">
+                </div>
+            </div>
+        </div>
+        <div class="form-group" id="custom-target-group">
+            <label class="col-sm-3 control-label">&#x8DF3;&#x8F6C;&#x94FE;&#x63A5;&#xFF1A;</label>
+            <div class="col-sm-8"><input name="targetUrl" th:field="*{targetUrl}" class="form-control" type="text" placeholder="https://example.com/campaign"></div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x6309;&#x94AE;&#x6587;&#x6848;&#xFF1A;</label>
+            <div class="col-sm-8"><input name="buttonText" th:field="*{buttonText}" class="form-control" type="text"></div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x4E3B;&#x9898;&#x98CE;&#x683C;&#xFF1A;</label>
+            <div class="col-sm-8">
+                <select name="themeName" class="form-control" th:field="*{themeName}">
+                    <option value="primary">&#x4E3B;&#x9898;&#x8272;</option>
+                    <option value="secondary">&#x6D45;&#x91D1;&#x8272;</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x5F00;&#x59CB;&#x65F6;&#x95F4;&#xFF1A;</label>
+            <div class="col-sm-8"><input name="activeFrom" th:value="${banner.activeFrom == null ? '' : #dates.format(banner.activeFrom, 'yyyy-MM-dd HH:mm:ss')}" class="form-control" type="text" placeholder="YYYY-MM-DD HH:mm:ss"></div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x7ED3;&#x675F;&#x65F6;&#x95F4;&#xFF1A;</label>
+            <div class="col-sm-8"><input name="activeTo" th:value="${banner.activeTo == null ? '' : #dates.format(banner.activeTo, 'yyyy-MM-dd HH:mm:ss')}" class="form-control" type="text" placeholder="YYYY-MM-DD HH:mm:ss"></div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x6392;&#x5E8F;&#xFF1A;</label>
+            <div class="col-sm-8"><input name="sortOrder" th:field="*{sortOrder}" class="form-control" type="number"></div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x72B6;&#x6001;&#xFF1A;</label>
+            <div class="col-sm-8">
+                <select name="status" class="form-control" th:field="*{status}">
+                    <option value="0">&#x542F;&#x7528;</option>
+                    <option value="1">&#x505C;&#x7528;</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x5907;&#x6CE8;&#xFF1A;</label>
+            <div class="col-sm-8"><textarea name="remark" class="form-control" rows="3" th:field="*{remark}"></textarea></div>
+        </div>
+    </form>
+</div>
+<th:block th:include="include :: footer" />
+<th:block th:include="include :: datetimepicker-js" />
+<th:block th:include="include :: bootstrap-fileinput-js" />
+<script>
+    var prefix = ctx + "gk/remoteBanner";
+    $("#form-remote-banner-edit").validate({ focusCleanup: true });
+
+    $("input[name='activeFrom'], input[name='activeTo']").datetimepicker({
+        format: "yyyy-mm-dd hh:ii:ss",
+        autoclose: true,
+        minView: 0,
+        todayBtn: true
+    });
+
+    function refreshBannerPreview(url) {
+        var previewImage = $("#remoteBannerPreviewImage");
+        var previewEmpty = $("#remoteBannerPreviewEmpty");
+        if (!url) {
+            previewImage.hide().attr("src", "");
+            previewEmpty.show();
+            return;
+        }
+        previewImage.off("load error");
+        previewImage.on("load", function() {
+            previewEmpty.hide();
+            previewImage.show();
+        }).on("error", function() {
+            previewImage.hide();
+            previewEmpty.html("&#x8F6E;&#x64AD;&#x56FE;&#x6682;&#x65F6;&#x65E0;&#x6CD5;&#x9884;&#x89C8;").show();
+        }).attr("src", url);
+    }
+
+    function toggleBannerSource(value) {
+        var isGame = value === "game";
+        $("#linked-game-group").toggle(isGame);
+        $("#custom-target-group").toggle(!isGame);
+    }
+
+    $("#remoteBannerImageUrl").on("input change", function() {
+        refreshBannerPreview($(this).val());
+    });
+
+    $("#remoteBannerUpload").fileinput({
+        uploadUrl: ctx + "common/upload",
+        maxFileCount: 1,
+        autoReplace: true
+    }).on("fileuploaded", function(event, data) {
+        var rsp = data.response || {};
+        if (rsp.url) {
+            $("input[name='imageUrl']").val(rsp.url);
+            $("input[name='imageSourceType']").val("local");
+            refreshBannerPreview(rsp.url);
+        }
+    });
+
+    $(function() {
+        toggleBannerSource($("select[name='sourceType']").val());
+        refreshBannerPreview($("#remoteBannerImageUrl").val());
+    });
+
+    function submitHandler() {
+        if ($.validate.form()) {
+            $.operate.save(prefix + "/edit", $("#form-remote-banner-edit").serialize());
+        }
+    }
+</script>
+</body>
+</html>

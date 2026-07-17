@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:include="include :: header('编辑客户端版本')" />
+</head>
+<body class="white-bg">
+<div class="wrapper wrapper-content animated fadeInRight ibox-content">
+    <form class="form-horizontal m" id="form-client-version-edit" th:object="${clientVersion}">
+        <input name="clientVersionId" th:field="*{clientVersionId}" type="hidden">
+        <div class="form-group"><label class="col-sm-3 control-label">平台：</label><div class="col-sm-8"><input name="platform" th:field="*{platform}" class="form-control" type="text"></div></div>
+        <div class="form-group"><label class="col-sm-3 control-label">渠道：</label><div class="col-sm-8"><input name="channel" th:field="*{channel}" class="form-control" type="text"></div></div>
+        <div class="form-group"><label class="col-sm-3 control-label">版本名：</label><div class="col-sm-8"><input name="versionName" th:field="*{versionName}" class="form-control" type="text"></div></div>
+        <div class="form-group"><label class="col-sm-3 control-label">版本号：</label><div class="col-sm-8"><input name="versionCode" th:field="*{versionCode}" class="form-control" type="text"></div></div>
+        <div class="form-group"><label class="col-sm-3 control-label">构建号：</label><div class="col-sm-8"><input name="buildNo" th:field="*{buildNo}" class="form-control" type="text"></div></div>
+        <div class="form-group"><label class="col-sm-3 control-label">下载地址：</label><div class="col-sm-8"><input name="downloadUrl" th:field="*{downloadUrl}" class="form-control" type="text"></div></div>
+        <div class="form-group"><label class="col-sm-3 control-label">更新说明：</label><div class="col-sm-8"><textarea name="releaseNotes" class="form-control" th:field="*{releaseNotes}"></textarea></div></div>
+        <div class="form-group"><label class="col-sm-3 control-label">强制更新：</label><div class="col-sm-8"><select name="forceUpdate" class="form-control" th:field="*{forceUpdate}"><option value="1">否</option><option value="0">是</option></select></div></div>
+        <div class="form-group"><label class="col-sm-3 control-label">最低兼容版本：</label><div class="col-sm-8"><input name="minSupportedVersion" th:field="*{minSupportedVersion}" class="form-control" type="text"></div></div>
+        <div class="form-group"><label class="col-sm-3 control-label">当前生效：</label><div class="col-sm-8"><select name="isCurrent" class="form-control" th:field="*{isCurrent}"><option value="1">否</option><option value="0">是</option></select></div></div>
+        <div class="form-group"><label class="col-sm-3 control-label">状态：</label><div class="col-sm-8"><select name="status" class="form-control" th:field="*{status}"><option value="0">正常</option><option value="1">停用</option></select></div></div>
+    </form>
+</div>
+<th:block th:include="include :: footer" />
+<script>
+    var prefix = ctx + "gk/clientVersion";
+    $("#form-client-version-edit").validate({ focusCleanup: true });
+    function submitHandler() { if ($.validate.form()) { $.operate.save(prefix + "/edit", $('#form-client-version-edit').serialize()); } }
+</script>
+</body>
+</html>

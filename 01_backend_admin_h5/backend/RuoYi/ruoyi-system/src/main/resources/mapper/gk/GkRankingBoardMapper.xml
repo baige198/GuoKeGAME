@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.GkRankingBoardMapper">
+    <resultMap type="com.ruoyi.system.domain.GkRankingBoard" id="GkRankingBoardResult">
+        <result property="boardId" column="board_id"/>
+        <result property="boardName" column="board_name"/>
+        <result property="boardType" column="board_type"/>
+        <result property="description" column="description"/>
+        <result property="coverUrl" column="cover_url"/>
+        <result property="status" column="status"/>
+        <result property="sortOrder" column="sort_order"/>
+        <result property="publishStartAt" column="publish_start_at"/>
+        <result property="publishEndAt" column="publish_end_at"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <sql id="selectRankingBoardVo">
+        select board_id, board_name, board_type, description, cover_url, status, sort_order, publish_start_at, publish_end_at,
+               create_by, create_time, update_by, update_time, remark
+        from gk_ranking_board
+    </sql>
+
+    <select id="selectRankingBoardById" parameterType="Long" resultMap="GkRankingBoardResult">
+        <include refid="selectRankingBoardVo"/>
+        where board_id = #{boardId}
+    </select>
+
+    <select id="selectRankingBoardList" parameterType="com.ruoyi.system.domain.GkRankingBoard" resultMap="GkRankingBoardResult">
+        <include refid="selectRankingBoardVo"/>
+        <where>
+            <if test="boardName != null and boardName != ''">
+                and board_name like concat('%', #{boardName}, '%')
+            </if>
+            <if test="boardType != null and boardType != ''">
+                and board_type = #{boardType}
+            </if>
+            <if test="status != null and status != ''">
+                and status = #{status}
+            </if>
+        </where>
+        order by sort_order asc, board_id desc
+    </select>
+
+    <insert id="insertRankingBoard" parameterType="com.ruoyi.system.domain.GkRankingBoard" useGeneratedKeys="true" keyProperty="boardId">
+        insert into gk_ranking_board
+        (board_name, board_type, description, cover_url, status, sort_order, publish_start_at, publish_end_at, create_by, create_time, update_by, update_time, remark)
+        values
+        (#{boardName}, #{boardType}, #{description}, #{coverUrl}, #{status}, #{sortOrder}, #{publishStartAt}, #{publishEndAt},
+         #{createBy}, sysdate(), #{updateBy}, sysdate(), #{remark})
+    </insert>
+
+    <update id="updateRankingBoard" parameterType="com.ruoyi.system.domain.GkRankingBoard">
+        update gk_ranking_board
+        <set>
+            <if test="boardName != null">board_name = #{boardName},</if>
+            <if test="boardType != null">board_type = #{boardType},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="coverUrl != null">cover_url = #{coverUrl},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="sortOrder != null">sort_order = #{sortOrder},</if>
+            <if test="publishStartAt != null">publish_start_at = #{publishStartAt},</if>
+            <if test="publishEndAt != null">publish_end_at = #{publishEndAt},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            update_time = sysdate(),
+            remark = #{remark}
+        </set>
+        where board_id = #{boardId}
+    </update>
+
+    <delete id="deleteRankingBoardByIds" parameterType="String">
+        delete from gk_ranking_board where board_id in
+        <foreach collection="array" item="boardId" open="(" separator="," close=")">
+            #{boardId}
+        </foreach>
+    </delete>
+</mapper>

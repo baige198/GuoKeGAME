@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.GkGameDownloadSourceMapper">
+    <insert id="insertGameDownloadSource" parameterType="com.ruoyi.system.domain.GkGameDownloadSource" useGeneratedKeys="true" keyProperty="downloadSourceId">
+        insert into gk_game_download_source
+        (version_id, provider_name, provider_type, download_url, extract_code, backup_url, priority, is_active,
+         check_status, create_by, create_time, update_by, update_time, remark)
+        values
+        (#{versionId}, #{providerName}, #{providerType}, #{downloadUrl}, #{extractCode}, #{backupUrl}, #{priority}, #{isActive},
+         #{checkStatus}, #{createBy}, sysdate(), #{updateBy}, sysdate(), #{remark})
+    </insert>
+
+    <delete id="deleteGameDownloadSourceByVersionId" parameterType="Long">
+        delete from gk_game_download_source where version_id = #{versionId}
+    </delete>
+</mapper>

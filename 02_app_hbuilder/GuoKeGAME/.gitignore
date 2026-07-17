@@ -1,0 +1,10 @@
+node_modules/
+dist/
+unpackage/
+.vite/
+.hbuilderx/
+certs/
+.env
+.env.*
+!.env.example
+npm-debug.log*

@@ -1,0 +1,58 @@
+name: Bug report
+description: 报告可复现的问题
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: 影响模块
+      options:
+        - Java / RuoYi 后端
+        - 管理后台
+        - H5
+        - uni-app / Android
+        - 内容采集
+        - 下载/解析服务
+        - 文档或部署
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: 问题描述
+      description: 说明实际结果与预期结果。
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 打开...
+        2. 点击...
+        3. 观察到...
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: 环境
+      description: 操作系统、JDK/Node、浏览器或设备、分支/提交。
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志或截图
+      description: 请先移除 Token、Cookie、IP、账号和个人数据。
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 提交确认
+      options:
+        - label: 我已搜索现有 Issue。
+          required: true
+        - label: 此 Issue 不包含凭据、Cookie、私钥或个人数据。
+          required: true
+

@@ -1,0 +1,276 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.GkDashboardMapper">
+
+    <resultMap id="GkDashboardStatsResult" type="com.ruoyi.system.domain.GkDashboardStats">
+        <result property="gameCount" column="game_count"/>
+        <result property="publishedGameCount" column="published_game_count"/>
+        <result property="pendingGameCount" column="pending_game_count"/>
+        <result property="pendingFillCount" column="pending_fill_count"/>
+        <result property="recommendedGameCount" column="recommended_game_count"/>
+        <result property="categoryCount" column="category_count"/>
+        <result property="rankedCategoryCount" column="ranked_category_count"/>
+        <result property="rankingBoardCount" column="ranking_board_count"/>
+        <result property="activeRankingBoardCount" column="active_ranking_board_count"/>
+        <result property="rankingEntryCount" column="ranking_entry_count"/>
+        <result property="userCount" column="user_count"/>
+        <result property="activeUser7dCount" column="active_user_7d_count"/>
+        <result property="activeUser30dCount" column="active_user_30d_count"/>
+        <result property="onlineUserCount" column="online_user_count"/>
+        <result property="favoritesCount" column="favorites_count"/>
+        <result property="libraryCount" column="library_count"/>
+        <result property="loginSuccess7dCount" column="login_success_7d_count"/>
+        <result property="loginFail7dCount" column="login_fail_7d_count"/>
+        <result property="policyCount" column="policy_count"/>
+        <result property="sourceSiteCount" column="source_site_count"/>
+        <result property="activeSourceSiteCount" column="active_source_site_count"/>
+        <result property="clientVersionCount" column="client_version_count"/>
+        <result property="gameVersionCount" column="game_version_count"/>
+        <result property="coverReadyCount" column="cover_ready_count"/>
+        <result property="iconReadyCount" column="icon_ready_count"/>
+        <result property="screenshotReadyCount" column="screenshot_ready_count"/>
+        <result property="batchJobCount" column="batch_job_count"/>
+        <result property="queuedJobCount" column="queued_job_count"/>
+        <result property="runningJobCount" column="running_job_count"/>
+        <result property="completedJobCount" column="completed_job_count"/>
+        <result property="failedJobCount" column="failed_job_count"/>
+        <result property="pendingBatchItemCount" column="pending_batch_item_count"/>
+        <result property="currentClientVersion" column="current_client_version"/>
+    </resultMap>
+
+    <resultMap id="GkDashboardCategoryCardResult" type="com.ruoyi.system.domain.GkDashboardCategoryCard">
+        <result property="categoryId" column="category_id"/>
+        <result property="categoryName" column="category_name"/>
+        <result property="gameCount" column="game_count"/>
+        <result property="publishedCount" column="published_count"/>
+    </resultMap>
+
+    <resultMap id="GkDashboardSourceCardResult" type="com.ruoyi.system.domain.GkDashboardSourceCard">
+        <result property="sourceSiteId" column="source_site_id"/>
+        <result property="siteName" column="site_name"/>
+        <result property="gameCount" column="game_count"/>
+        <result property="publishedCount" column="published_count"/>
+        <result property="pendingCount" column="pending_count"/>
+    </resultMap>
+
+    <resultMap id="GkDashboardBoardCardResult" type="com.ruoyi.system.domain.GkDashboardBoardCard">
+        <result property="boardId" column="board_id"/>
+        <result property="boardName" column="board_name"/>
+        <result property="boardType" column="board_type"/>
+        <result property="status" column="status"/>
+        <result property="entryCount" column="entry_count"/>
+    </resultMap>
+
+    <resultMap id="GkDashboardJobCardResult" type="com.ruoyi.system.domain.GkDashboardJobCard">
+        <result property="jobId" column="job_id"/>
+        <result property="siteName" column="site_name"/>
+        <result property="requestedPageLabel" column="requested_page_label"/>
+        <result property="jobStatus" column="job_status"/>
+        <result property="totalItems" column="total_items"/>
+        <result property="successCount" column="success_count"/>
+        <result property="failedCount" column="failed_count"/>
+        <result property="skippedCount" column="skipped_count"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <resultMap id="GkDashboardGameCardResult" type="com.ruoyi.system.domain.GkDashboardGameCard">
+        <result property="gameId" column="game_id"/>
+        <result property="gameName" column="game_name"/>
+        <result property="categoryName" column="category_name"/>
+        <result property="publishStatus" column="publish_status"/>
+        <result property="autoFillStatus" column="auto_fill_status"/>
+        <result property="sourceSiteName" column="source_site_name"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <resultMap id="GkDashboardOnlineUserCardResult" type="com.ruoyi.system.domain.GkDashboardOnlineUserCard">
+        <result property="loginName" column="login_name"/>
+        <result property="ipaddr" column="ipaddr"/>
+        <result property="browser" column="browser"/>
+        <result property="os" column="os"/>
+        <result property="lastAccessTime" column="last_access_time"/>
+    </resultMap>
+
+    <resultMap id="GkDashboardTrendPointResult" type="com.ruoyi.system.domain.GkDashboardTrendPoint">
+        <result property="statDate" column="stat_date"/>
+        <result property="activeCount" column="active_count"/>
+    </resultMap>
+
+    <select id="selectStats" resultMap="GkDashboardStatsResult">
+        select
+            (select count(*) from gk_game) as game_count,
+            (select count(*) from gk_game where publish_status = 'published') as published_game_count,
+            (select count(*) from gk_game where publish_status in ('draft', 'pending', 'offline')) as pending_game_count,
+            (select count(*) from gk_game where auto_fill_status in ('draft', 'scraped', 'pending_confirm', 'pending')) as pending_fill_count,
+            (select count(*) from gk_game where recommend_status = '0') as recommended_game_count,
+            (select count(*) from gk_category where status = '0') as category_count,
+            (select count(distinct category_id) from gk_game_category_rel) as ranked_category_count,
+            (select count(*) from gk_ranking_board) as ranking_board_count,
+            (select count(*) from gk_ranking_board where status = '0') as active_ranking_board_count,
+            (select count(*) from gk_ranking_entry) as ranking_entry_count,
+            (select count(*) from gk_user_profile) as user_count,
+            (select count(distinct visitor_id) from gk_front_visit_stat where create_time >= date_sub(now(), interval 7 day)) as active_user_7d_count,
+            (select count(distinct visitor_id) from gk_front_visit_stat where create_time >= date_sub(now(), interval 30 day)) as active_user_30d_count,
+            (select count(*) from sys_user_online) as online_user_count,
+            (select count(*) from gk_user_favorite) as favorites_count,
+            (select count(*) from gk_user_library) as library_count,
+            (select count(*) from sys_logininfor where status = '0' and login_time >= date_sub(now(), interval 7 day)) as login_success_7d_count,
+            (select count(*) from sys_logininfor where status = '1' and login_time >= date_sub(now(), interval 7 day)) as login_fail_7d_count,
+            (select count(*) from gk_download_policy where status = '0') as policy_count,
+            (select count(*) from gk_source_site) as source_site_count,
+            (select count(*) from gk_source_site where status = '0') as active_source_site_count,
+            (select count(*) from gk_client_version) as client_version_count,
+            (select count(*) from gk_game_version) as game_version_count,
+            (select count(*) from gk_game where cover_url is not null and trim(cover_url) != '') as cover_ready_count,
+            (select count(*) from gk_game where icon_url is not null and trim(icon_url) != '') as icon_ready_count,
+            (select count(distinct game_id) from gk_game_asset where asset_type = 'screenshot' and status = '0') as screenshot_ready_count,
+            (select count(*) from gk_batch_scrape_job) as batch_job_count,
+            (select count(*) from gk_batch_scrape_job where job_status = 'queued') as queued_job_count,
+            (select count(*) from gk_batch_scrape_job where job_status = 'running') as running_job_count,
+            (select count(*) from gk_batch_scrape_job where job_status = 'completed') as completed_job_count,
+            (select count(*) from gk_batch_scrape_job where job_status = 'failed') as failed_job_count,
+            (select count(*) from gk_batch_scrape_item where item_status = 'pending') as pending_batch_item_count,
+            (select concat(platform, ' / ', version_name, ' (', version_code, ')')
+               from gk_client_version
+              where is_current = '0'
+              order by client_version_id desc
+              limit 1) as current_client_version
+    </select>
+
+    <select id="selectTopCategories" resultMap="GkDashboardCategoryCardResult">
+        select
+            c.category_id,
+            c.category_name,
+            count(distinct rel.game_id) as game_count,
+            count(distinct case when g.publish_status = 'published' then rel.game_id end) as published_count
+        from gk_category c
+        left join gk_game_category_rel rel on rel.category_id = c.category_id
+        left join gk_game g on g.game_id = rel.game_id
+        where c.status = '0'
+        group by c.category_id, c.category_name
+        order by game_count desc, c.sort_order asc, c.category_id asc
+        limit 6
+    </select>
+
+    <select id="selectSourceCards" resultMap="GkDashboardSourceCardResult">
+        select
+            s.source_site_id,
+            s.site_name,
+            count(g.game_id) as game_count,
+            count(case when g.publish_status = 'published' then 1 end) as published_count,
+            count(case when g.publish_status in ('draft', 'pending', 'offline') then 1 end) as pending_count
+        from gk_source_site s
+        left join gk_game g on g.source_site_id = s.source_site_id
+        group by s.source_site_id, s.site_name
+        order by game_count desc, s.source_site_id asc
+    </select>
+
+    <select id="selectRankingBoards" resultMap="GkDashboardBoardCardResult">
+        select
+            b.board_id,
+            b.board_name,
+            b.board_type,
+            b.status,
+            count(e.entry_id) as entry_count
+        from gk_ranking_board b
+        left join gk_ranking_entry e on e.board_id = b.board_id
+        group by b.board_id, b.board_name, b.board_type, b.status
+        order by b.sort_order asc, b.board_id desc
+        limit 6
+    </select>
+
+    <select id="selectRecentJobs" resultMap="GkDashboardJobCardResult">
+        select
+            j.job_id,
+            j.site_name,
+            case
+                when j.requested_page_no is null then '自动'
+                else concat('第 ', j.requested_page_no, ' 页')
+            end as requested_page_label,
+            j.job_status,
+            j.total_items,
+            j.success_count,
+            j.failed_count,
+            j.skipped_count,
+            j.update_time
+        from gk_batch_scrape_job j
+        where j.job_status != 'deleted'
+        order by j.update_time desc, j.job_id desc
+        limit 6
+    </select>
+
+    <select id="selectRecentGames" resultMap="GkDashboardGameCardResult">
+        select
+            g.game_id,
+            g.game_name,
+            c.category_name,
+            g.publish_status,
+            g.auto_fill_status,
+            s.site_name as source_site_name,
+            g.update_time
+        from gk_game g
+        left join gk_category c on c.category_id = g.primary_category_id
+        left join gk_source_site s on s.source_site_id = g.source_site_id
+        order by g.update_time desc, g.game_id desc
+        limit 8
+    </select>
+
+    <select id="selectOnlineUsers" resultMap="GkDashboardOnlineUserCardResult">
+        select
+            login_name,
+            ipaddr,
+            browser,
+            os,
+            last_access_time
+        from sys_user_online
+        order by last_access_time desc
+        limit 6
+    </select>
+
+    <select id="selectActiveUserTrend" resultMap="GkDashboardTrendPointResult">
+        select
+            date(create_time) as stat_date,
+            count(distinct visitor_id) as active_count
+        from gk_front_visit_stat
+        where create_time >= date_sub(curdate(), interval 29 day)
+        group by date(create_time)
+        order by stat_date asc
+    </select>
+
+    <select id="selectActiveUserTrendRealtime" resultMap="GkDashboardTrendPointResult">
+        select
+            str_to_date(t.hour_slot, '%Y-%m-%d %H:%i:%s') as stat_date,
+            count(distinct t.visitor_id) as active_count
+        from (
+            select
+                date_format(create_time, '%Y-%m-%d %H:00:00') as hour_slot,
+                visitor_id
+            from gk_front_visit_stat
+            where create_time >= date_sub(now(), interval 23 hour)
+        ) t
+        group by t.hour_slot
+        order by stat_date asc
+    </select>
+
+    <select id="selectRetentionTrend" resultMap="GkDashboardTrendPointResult">
+        select
+            current_day.stat_date as stat_date,
+            count(distinct current_day.visitor_id) as active_count
+        from (
+            select distinct date(create_time) as stat_date, visitor_id
+            from gk_front_visit_stat
+            where create_time >= date_sub(curdate(), interval 29 day)
+        ) current_day
+        where exists (
+            select 1
+            from gk_front_visit_stat prev_day
+            where prev_day.visitor_id = current_day.visitor_id
+              and date(prev_day.create_time) = date_sub(current_day.stat_date, interval 1 day)
+        )
+        group by current_day.stat_date
+        order by current_day.stat_date asc
+    </select>
+
+</mapper>

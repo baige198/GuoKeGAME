@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.GkRemoteNoticeMapper">
+    <resultMap type="com.ruoyi.system.domain.GkRemoteNotice" id="GkRemoteNoticeResult">
+        <result property="remoteNoticeId" column="remote_notice_id"/>
+        <result property="noticeTitle" column="notice_title"/>
+        <result property="noticeSummary" column="notice_summary"/>
+        <result property="imageUrl" column="image_url"/>
+        <result property="imageSourceType" column="image_source_type"/>
+        <result property="buttonText" column="button_text"/>
+        <result property="targetUrl" column="target_url"/>
+        <result property="frequencyMode" column="frequency_mode"/>
+        <result property="activeFrom" column="active_from"/>
+        <result property="activeTo" column="active_to"/>
+        <result property="status" column="status"/>
+        <result property="sortOrder" column="sort_order"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <sql id="selectRemoteNoticeVo">
+        select remote_notice_id, notice_title, notice_summary, image_url, image_source_type, button_text, target_url,
+               frequency_mode, active_from, active_to, status, sort_order, create_by, create_time, update_by, update_time, remark
+        from gk_remote_notice
+    </sql>
+
+    <select id="selectRemoteNoticeById" parameterType="Long" resultMap="GkRemoteNoticeResult">
+        <include refid="selectRemoteNoticeVo"/>
+        where remote_notice_id = #{remoteNoticeId}
+    </select>
+
+    <select id="selectRemoteNoticeList" parameterType="com.ruoyi.system.domain.GkRemoteNotice" resultMap="GkRemoteNoticeResult">
+        <include refid="selectRemoteNoticeVo"/>
+        <where>
+            <if test="noticeTitle != null and noticeTitle != ''">
+                and notice_title like concat('%', #{noticeTitle}, '%')
+            </if>
+            <if test="status != null and status != ''">
+                and status = #{status}
+            </if>
+            <if test="frequencyMode != null and frequencyMode != ''">
+                and frequency_mode = #{frequencyMode}
+            </if>
+        </where>
+        order by sort_order asc, remote_notice_id desc
+    </select>
+
+    <select id="selectActiveRemoteNoticeList" resultMap="GkRemoteNoticeResult">
+        <include refid="selectRemoteNoticeVo"/>
+        where status = '0'
+          and (active_from is null or active_from &lt;= now())
+          and (active_to is null or active_to &gt;= now())
+        order by sort_order asc, remote_notice_id desc
+    </select>
+
+    <insert id="insertRemoteNotice" parameterType="com.ruoyi.system.domain.GkRemoteNotice" useGeneratedKeys="true" keyProperty="remoteNoticeId">
+        insert into gk_remote_notice
+        (notice_title, notice_summary, image_url, image_source_type, button_text, target_url, frequency_mode,
+         active_from, active_to, status, sort_order, create_by, create_time, update_by, update_time, remark)
+        values
+        (#{noticeTitle}, #{noticeSummary}, #{imageUrl}, #{imageSourceType}, #{buttonText}, #{targetUrl}, #{frequencyMode},
+         #{activeFrom}, #{activeTo}, #{status}, #{sortOrder}, #{createBy}, sysdate(), #{updateBy}, sysdate(), #{remark})
+    </insert>
+
+    <update id="updateRemoteNotice" parameterType="com.ruoyi.system.domain.GkRemoteNotice">
+        update gk_remote_notice
+        <set>
+            <if test="noticeTitle != null">notice_title = #{noticeTitle},</if>
+            <if test="noticeSummary != null">notice_summary = #{noticeSummary},</if>
+            <if test="imageUrl != null">image_url = #{imageUrl},</if>
+            <if test="imageSourceType != null">image_source_type = #{imageSourceType},</if>
+            <if test="buttonText != null">button_text = #{buttonText},</if>
+            <if test="targetUrl != null">target_url = #{targetUrl},</if>
+            <if test="frequencyMode != null">frequency_mode = #{frequencyMode},</if>
+            active_from = #{activeFrom},
+            active_to = #{activeTo},
+            <if test="status != null">status = #{status},</if>
+            <if test="sortOrder != null">sort_order = #{sortOrder},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            update_time = sysdate(),
+            remark = #{remark}
+        </set>
+        where remote_notice_id = #{remoteNoticeId}
+    </update>
+
+    <delete id="deleteRemoteNoticeByIds" parameterType="String">
+        delete from gk_remote_notice where remote_notice_id in
+        <foreach collection="array" item="remoteNoticeId" open="(" separator="," close=")">
+            #{remoteNoticeId}
+        </foreach>
+    </delete>
+</mapper>

@@ -1,0 +1,65 @@
+/**
+ * uni-app 内置样式变量。
+ * 本项目在此基础上补充果壳 GAME 的品牌变量，供后续页面和组件复用。
+ */
+
+/* 行为相关颜色 */
+$uni-color-primary: #00c0aa;
+$uni-color-success: #34c759;
+$uni-color-warning: #ffb34f;
+$uni-color-error: #e0554e;
+
+/* 文字基本颜色 */
+$uni-text-color: #18211f;
+$uni-text-color-inverse: #fff;
+$uni-text-color-grey: #637774;
+$uni-text-color-placeholder: #8ca09d;
+$uni-text-color-disable: #c0c0c0;
+
+/* 背景颜色 */
+$uni-bg-color: #f4f7f6;
+$uni-bg-color-grey: #edf2f0;
+$uni-bg-color-hover: #f1f1f1;
+$uni-bg-color-mask: rgba(0, 0, 0, 0.4);
+
+/* 边框颜色 */
+$uni-border-color: rgba(7, 38, 35, 0.08);
+
+/* 尺寸变量 */
+$uni-font-size-sm: 12px;
+$uni-font-size-base: 14px;
+$uni-font-size-lg: 16px;
+
+$uni-img-size-sm: 20px;
+$uni-img-size-base: 26px;
+$uni-img-size-lg: 40px;
+
+$uni-border-radius-sm: 2px;
+$uni-border-radius-base: 3px;
+$uni-border-radius-lg: 6px;
+$uni-border-radius-circle: 50%;
+
+$uni-spacing-row-sm: 5px;
+$uni-spacing-row-base: 10px;
+$uni-spacing-row-lg: 15px;
+
+$uni-spacing-col-sm: 4px;
+$uni-spacing-col-base: 8px;
+$uni-spacing-col-lg: 12px;
+
+$uni-opacity-disabled: 0.3;
+
+$uni-color-title: #18211f;
+$uni-font-size-title: 20px;
+$uni-color-subtitle: #555555;
+$uni-font-size-subtitle: 26px;
+$uni-color-paragraph: #3f536e;
+$uni-font-size-paragraph: 15px;
+
+/* 果壳 GAME 品牌变量 */
+$gk-primary: #00c0aa;
+$gk-primary-deep: #109c8f;
+$gk-accent: #ffb34f;
+$gk-ink: #18211f;
+$gk-muted: #637774;
+$gk-bg: #f4f7f6;

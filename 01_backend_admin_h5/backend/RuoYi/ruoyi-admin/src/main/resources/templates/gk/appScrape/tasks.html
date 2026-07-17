@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org" xmlns:shiro="http://www.pollix.at/thymeleaf/shiro">
+<head>
+    <th:block th:include="include :: header('APP采集任务记录')" />
+    <style>
+        .status-success { color: #1ab394; font-weight: 700; }
+        .status-partial { color: #f8ac59; font-weight: 700; }
+        .status-failed { color: #ed5565; font-weight: 700; }
+        .reason-cell { max-width: 380px; white-space: normal; word-break: break-all; }
+        .link-cell { max-width: 220px; white-space: normal; word-break: break-all; }
+        .task-tip { margin: 0 0 10px; color: #888; }
+    </style>
+</head>
+<body class="gray-bg">
+<div class="container-div">
+    <div class="row">
+        <div class="col-sm-12 search-collapse">
+            <form id="app-scrape-task-form">
+                <div class="select-list">
+                    <ul>
+                        <li>资源站：
+                            <select name="sourceKey">
+                                <option value="">全部</option>
+                                <option value="87g">87G 手游</option>
+                                <option value="doyo">逗游手游</option>
+                                <option value="wankr">玩客网</option>
+                                <option value="ghxi">果核剥壳安卓软件</option>
+                            </select>
+                        </li>
+                        <li>状态：
+                            <select name="taskStatus">
+                                <option value="">全部</option>
+                                <option value="success">成功</option>
+                                <option value="partial">部分待处理</option>
+                                <option value="failed">失败</option>
+                            </select>
+                        </li>
+                        <li>
+                            <a class="btn btn-primary btn-rounded btn-sm" onclick="$.table.search()"><i class="fa fa-search"></i>&nbsp;搜索</a>
+                            <a class="btn btn-warning btn-rounded btn-sm" onclick="$.form.reset()"><i class="fa fa-refresh"></i>&nbsp;重置</a>
+                        </li>
+                    </ul>
+                </div>
+            </form>
+        </div>
+        <div class="btn-group-sm" id="toolbar" role="group">
+            <a class="btn btn-info" onclick="window.location.href = ctx + 'gk/appScrape'"><i class="fa fa-cloud-download"></i> 返回采集</a>
+            <a class="btn btn-primary" onclick="window.location.href = ctx + 'gk/appContent'"><i class="fa fa-list"></i> APP内容</a>
+        </div>
+        <div class="col-sm-12 select-table table-striped">
+            <p class="task-tip">导入后每条内容都会记录发布、草稿或异常原因；直链过长也会完整保存，方便排查下载不可用的问题。</p>
+            <table id="bootstrap-table"></table>
+        </div>
+    </div>
+</div>
+<th:block th:include="include :: footer" />
+<script th:inline="javascript">
+    var prefix = ctx + "gk/appScrape";
+
+    function escapeHtml(value) {
+        return String(value || "").replace(/[&<>"']/g, function(ch) {
+            return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch];
+        });
+    }
+
+    function taskStatusLabel(value) {
+        if (value === "success") return '<span class="status-success">成功</span>';
+        if (value === "partial") return '<span class="status-partial">部分待处理</span>';
+        if (value === "failed") return '<span class="status-failed">失败</span>';
+        return escapeHtml(value || "-");
+    }
+
+    function itemStatusLabel(value) {
+        if (value === "published") return '<span class="label label-primary">已发布</span>';
+        if (value === "failed") return '<span class="label label-danger">异常</span>';
+        return '<span class="label label-warning">草稿</span>';
+    }
+
+    function sourceLabel(value) {
+        var labels = {
+            "87g": "87G 手游",
+            "doyo": "逗游手游",
+            "wankr": "玩客网",
+            "ghxi": "果核剥壳"
+        };
+        return labels[value] || value || "-";
+    }
+
+    function shortLink(value) {
+        if (!value) return "-";
+        var text = String(value);
+        var label = text.length > 42 ? text.substring(0, 42) + "..." : text;
+        return '<a href="' + escapeHtml(text) + '" target="_blank" title="' + escapeHtml(text) + '">' + escapeHtml(label) + '</a>';
+    }
+
+    function showTaskItems(taskId) {
+        $.post(prefix + "/tasks/items", { taskId: taskId }, function(result) {
+            var rows = result && result.data ? result.data : [];
+            var html = '<table class="table table-striped table-bordered"><thead><tr>'
+                + '<th style="width:160px;">名称</th><th style="width:80px;">状态</th><th>失败/待处理原因</th><th style="width:90px;">直链</th><th style="width:180px;">来源页</th>'
+                + '</tr></thead><tbody>';
+            if (!rows.length) {
+                html += '<tr><td colspan="5" class="text-center text-muted">暂无明细</td></tr>';
+            }
+            rows.forEach(function(row) {
+                html += '<tr>'
+                    + '<td>' + escapeHtml(row.content_name || '-') + '</td>'
+                    + '<td>' + itemStatusLabel(row.item_status) + '</td>'
+                    + '<td class="reason-cell">' + escapeHtml(row.failure_reason || '-') + '</td>'
+                    + '<td>' + (row.apk_download_url ? '<span class="label label-primary">有</span>' : '<span class="label label-warning">无</span>') + '</td>'
+                    + '<td class="link-cell">' + shortLink(row.source_url) + '</td>'
+                    + '</tr>';
+            });
+            html += '</tbody></table>';
+            layer.open({
+                type: 1,
+                title: '采集明细 #' + taskId,
+                area: ['960px', '560px'],
+                content: '<div style="padding:15px;">' + html + '</div>'
+            });
+        });
+    }
+
+    $(function() {
+        $.table.init({
+            url: prefix + "/tasks/list",
+            modalName: "APP采集任务",
+            uniqueId: "task_id",
+            columns: [{
+                field: "task_id",
+                title: "任务ID"
+            }, {
+                field: "source_key",
+                title: "来源",
+                formatter: sourceLabel
+            }, {
+                field: "page_no",
+                title: "页码"
+            }, {
+                field: "task_status",
+                title: "状态",
+                formatter: taskStatusLabel
+            }, {
+                field: "total_count",
+                title: "总数"
+            }, {
+                field: "success_count",
+                title: "发布"
+            }, {
+                field: "draft_count",
+                title: "草稿"
+            }, {
+                field: "failed_count",
+                title: "待处理"
+            }, {
+                field: "failure_summary",
+                title: "摘要",
+                formatter: function(value) { return escapeHtml(value || "-"); }
+            }, {
+                field: "create_time",
+                title: "时间"
+            }, {
+                title: "操作",
+                align: "center",
+                formatter: function(value, row) {
+                    return '<a class="btn btn-info btn-xs" href="javascript:void(0)" onclick="showTaskItems(\\'' + row.task_id + '\\')"><i class="fa fa-search"></i>明细</a>';
+                }
+            }]
+        });
+    });
+</script>
+</body>
+</html>

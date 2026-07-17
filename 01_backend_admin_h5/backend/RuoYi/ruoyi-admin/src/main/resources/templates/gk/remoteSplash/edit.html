@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:include="include :: header('&#x7F16;&#x8F91;&#x542F;&#x52A8;&#x56FE;')" />
+    <th:block th:include="include :: datetimepicker-css" />
+    <th:block th:include="include :: bootstrap-fileinput-css" />
+    <style>
+        .remote-form-tip {
+            color: #8a97a6;
+            margin-top: 6px;
+            line-height: 1.7;
+        }
+        .remote-preview-panel {
+            margin-top: 12px;
+            padding: 12px;
+            border: 1px solid #e7eaec;
+            border-radius: 8px;
+            background: #fafcff;
+        }
+        .remote-preview-title {
+            margin-bottom: 8px;
+            font-size: 12px;
+            color: #7f8c98;
+        }
+        .remote-preview-box {
+            width: 100%;
+            max-width: 320px;
+            min-height: 180px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #eef7f7, #f7fbfb);
+        }
+        .remote-preview-box img {
+            width: 100%;
+            display: none;
+        }
+        .remote-preview-empty {
+            padding: 24px 18px;
+            text-align: center;
+            color: #93a1af;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+    </style>
+</head>
+<body class="white-bg">
+<div class="wrapper wrapper-content animated fadeInRight ibox-content">
+    <form class="form-horizontal m" id="form-remote-splash-edit" th:object="${splash}">
+        <input name="splashId" th:field="*{splashId}" type="hidden">
+        <input name="imageSourceType" th:field="*{imageSourceType}" type="hidden">
+        <div class="form-group">
+            <label class="col-sm-3 control-label is-required">&#x6807;&#x9898;&#xFF1A;</label>
+            <div class="col-sm-8">
+                <input name="splashTitle" th:field="*{splashTitle}" class="form-control" type="text" required maxlength="64">
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label is-required">&#x56FE;&#x7247;&#x5730;&#x5740;&#xFF1A;</label>
+            <div class="col-sm-8">
+                <input id="remoteSplashImageUrl" name="imageUrl" th:field="*{imageUrl}" class="form-control" type="text" required>
+                <span class="help-block remote-form-tip">&#x53EF;&#x4EE5;&#x76F4;&#x63A5;&#x66F4;&#x65B0;&#x94FE;&#x63A5;&#xFF0C;&#x4E5F;&#x53EF;&#x901A;&#x8FC7;&#x4E0B;&#x65B9;&#x91CD;&#x65B0;&#x4E0A;&#x4F20;&#x66FF;&#x6362;&#x56FE;&#x7247;&#x3002;</span>
+                <div class="remote-preview-panel">
+                    <div class="remote-preview-title">&#x542F;&#x52A8;&#x56FE;&#x9884;&#x89C8;</div>
+                    <div class="remote-preview-box">
+                        <img id="remoteSplashPreviewImage" alt="preview">
+                        <div id="remoteSplashPreviewEmpty" class="remote-preview-empty">&#x6682;&#x65E0;&#x53EF;&#x9884;&#x89C8;&#x7684;&#x542F;&#x52A8;&#x56FE;</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x672C;&#x5730;&#x4E0A;&#x4F20;&#xFF1A;</label>
+            <div class="col-sm-8">
+                <div class="file-loading">
+                    <input id="remoteSplashUpload" name="file" type="file">
+                </div>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x70B9;&#x51FB;&#x8DF3;&#x8F6C;&#x94FE;&#x63A5;&#xFF1A;</label>
+            <div class="col-sm-8">
+                <input name="targetUrl" th:field="*{targetUrl}" class="form-control" type="text" placeholder="https://example.com/activity">
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x663E;&#x793A;&#x5468;&#x671F;&#xFF1A;</label>
+            <div class="col-sm-8">
+                <select name="cycleType" class="form-control" th:field="*{cycleType}">
+                    <option value="3d">3 &#x5929;</option>
+                    <option value="7d">7 &#x5929;</option>
+                    <option value="30d">1 &#x4E2A;&#x6708;</option>
+                    <option value="permanent">&#x6C38;&#x4E45;</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x5F00;&#x59CB;&#x65F6;&#x95F4;&#xFF1A;</label>
+            <div class="col-sm-8"><input name="activeFrom" th:value="${splash.activeFrom == null ? '' : #dates.format(splash.activeFrom, 'yyyy-MM-dd HH:mm:ss')}" class="form-control" type="text" placeholder="YYYY-MM-DD HH:mm:ss"></div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x7ED3;&#x675F;&#x65F6;&#x95F4;&#xFF1A;</label>
+            <div class="col-sm-8"><input name="activeTo" th:value="${splash.activeTo == null ? '' : #dates.format(splash.activeTo, 'yyyy-MM-dd HH:mm:ss')}" class="form-control" type="text" placeholder="YYYY-MM-DD HH:mm:ss"></div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x6392;&#x5E8F;&#xFF1A;</label>
+            <div class="col-sm-8"><input name="sortOrder" th:field="*{sortOrder}" class="form-control" type="number"></div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x72B6;&#x6001;&#xFF1A;</label>
+            <div class="col-sm-8">
+                <select name="status" class="form-control" th:field="*{status}">
+                    <option value="0">&#x542F;&#x7528;</option>
+                    <option value="1">&#x505C;&#x7528;</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x5907;&#x6CE8;&#xFF1A;</label>
+            <div class="col-sm-8"><textarea name="remark" class="form-control" rows="3" th:field="*{remark}"></textarea></div>
+        </div>
+    </form>
+</div>
+<th:block th:include="include :: footer" />
+<th:block th:include="include :: datetimepicker-js" />
+<th:block th:include="include :: bootstrap-fileinput-js" />
+<script>
+    var prefix = ctx + "gk/remoteSplash";
+    $("#form-remote-splash-edit").validate({ focusCleanup: true });
+
+    $("input[name='activeFrom'], input[name='activeTo']").datetimepicker({
+        format: "yyyy-mm-dd hh:ii:ss",
+        autoclose: true,
+        minView: 0,
+        todayBtn: true
+    });
+
+    function refreshSplashPreview(url) {
+        var previewImage = $("#remoteSplashPreviewImage");
+        var previewEmpty = $("#remoteSplashPreviewEmpty");
+        if (!url) {
+            previewImage.hide().attr("src", "");
+            previewEmpty.show();
+            return;
+        }
+        previewImage.off("load error");
+        previewImage.on("load", function() {
+            previewEmpty.hide();
+            previewImage.show();
+        }).on("error", function() {
+            previewImage.hide();
+            previewEmpty.html("&#x56FE;&#x7247;&#x6682;&#x65F6;&#x65E0;&#x6CD5;&#x9884;&#x89C8;<br>&#x8BF7;&#x68C0;&#x67E5;&#x94FE;&#x63A5;&#x6216;&#x91CD;&#x65B0;&#x4E0A;&#x4F20;").show();
+        }).attr("src", url);
+    }
+
+    $("#remoteSplashImageUrl").on("input change", function() {
+        refreshSplashPreview($(this).val());
+    });
+
+    $("#remoteSplashUpload").fileinput({
+        uploadUrl: ctx + "common/upload",
+        maxFileCount: 1,
+        autoReplace: true
+    }).on("fileuploaded", function(event, data) {
+        var rsp = data.response || {};
+        if (rsp.url) {
+            $("input[name='imageUrl']").val(rsp.url);
+            $("input[name='imageSourceType']").val("local");
+            refreshSplashPreview(rsp.url);
+        }
+    });
+
+    $(function() {
+        refreshSplashPreview($("#remoteSplashImageUrl").val());
+    });
+
+    function submitHandler() {
+        if ($.validate.form()) {
+            $.operate.save(prefix + "/edit", $("#form-remote-splash-edit").serialize());
+        }
+    }
+</script>
+</body>
+</html>

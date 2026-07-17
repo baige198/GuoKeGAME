@@ -1,0 +1,1100 @@
+﻿<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:include="include :: header('果壳运营工作台')" />
+    <style>
+        :root {
+            --gk-bg: #f7faf9;
+            --gk-surface: #ffffff;
+            --gk-surface-low: #f1f4f3;
+            --gk-text: #181c1c;
+            --gk-muted: #64706c;
+            --gk-primary: #006b59;
+            --gk-primary-soft: #dff7f0;
+            --gk-accent: #1ed7b5;
+            --gk-gold: #f3bf32;
+            --gk-gold-soft: #fff4ce;
+            --gk-red-soft: #fff0ee;
+            --gk-red: #c33f38;
+            --gk-shadow: 0 24px 60px rgba(0, 107, 89, 0.06);
+            --gk-radius: 28px;
+        }
+
+        body.gray-bg {
+            background:
+                radial-gradient(circle at top left, rgba(30, 215, 181, 0.07), transparent 26%),
+                radial-gradient(circle at 88% 14%, rgba(243, 191, 50, 0.08), transparent 18%),
+                linear-gradient(180deg, #f8fbfa 0%, #eff4f3 100%);
+        }
+
+        .gk-sanctuary {
+            padding: 26px 16px 40px;
+        }
+
+        .gk-shell {
+            max-width: 1520px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .gk-shell::before,
+        .gk-shell::after {
+            content: "";
+            position: absolute;
+            pointer-events: none;
+            border-radius: 999px;
+            opacity: 0.28;
+            filter: blur(10px);
+        }
+
+        .gk-shell::before {
+            width: 240px;
+            height: 240px;
+            right: 14px;
+            top: 10px;
+            background: linear-gradient(135deg, rgba(30, 215, 181, 0.18), rgba(255, 255, 255, 0));
+            transform: rotate(10deg);
+        }
+
+        .gk-shell::after {
+            width: 180px;
+            height: 180px;
+            left: 10px;
+            bottom: 48px;
+            background: linear-gradient(135deg, rgba(243, 191, 50, 0.12), rgba(255, 255, 255, 0));
+        }
+
+        .gk-page-title {
+            margin-bottom: 28px;
+        }
+
+        .gk-page-title h1 {
+            margin: 0;
+            font-size: 52px;
+            line-height: 1.06;
+            letter-spacing: -0.04em;
+            font-weight: 900;
+            color: var(--gk-text);
+        }
+
+        .gk-page-title p {
+            margin: 12px 0 0;
+            font-size: 17px;
+            color: #5f6e68;
+            line-height: 1.7;
+            max-width: 760px;
+        }
+
+        .gk-grid {
+            display: grid;
+            gap: 28px;
+        }
+
+        .gk-grid-4 {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+
+        .gk-grid-3 {
+            grid-template-columns: minmax(0, 1.8fr) minmax(320px, .8fr);
+        }
+
+        .gk-grid-2 {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .gk-card,
+        .gk-panel {
+            background: rgba(255, 255, 255, 0.82);
+            backdrop-filter: blur(20px);
+            border-radius: var(--gk-radius);
+            box-shadow: var(--gk-shadow);
+        }
+
+        .gk-kpi-card {
+            padding: 26px 24px 22px;
+            min-height: 184px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .gk-kpi-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .gk-kpi-icon {
+            width: 54px;
+            height: 54px;
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            color: var(--gk-primary);
+            background: var(--gk-primary-soft);
+        }
+
+        .gk-kpi-icon.gold {
+            color: #6b5200;
+            background: var(--gk-gold-soft);
+        }
+
+        .gk-kpi-icon.mint {
+            color: #0f7f6b;
+            background: #d7f7ef;
+        }
+
+        .gk-kpi-trend,
+        .gk-kpi-badge {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--gk-primary);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .gk-kpi-badge {
+            font-size: 12px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: #eff8f5;
+        }
+
+        .gk-kpi-value {
+            font-size: 56px;
+            line-height: 1;
+            letter-spacing: -0.05em;
+            font-weight: 900;
+            color: var(--gk-text);
+        }
+
+        .gk-kpi-label {
+            margin-top: 12px;
+            color: #86928e;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+        }
+
+        .gk-panel {
+            padding: 28px 30px;
+            overflow: hidden;
+        }
+
+        .gk-panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 18px;
+            margin-bottom: 22px;
+        }
+
+        .gk-panel-title {
+            margin: 0;
+            color: #101414;
+            font-size: 36px;
+            line-height: 1.15;
+            letter-spacing: -0.03em;
+            font-weight: 900;
+        }
+
+        .gk-panel-subtitle {
+            margin-top: 6px;
+            color: #7d8b86;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .gk-switches {
+            display: inline-flex;
+            gap: 8px;
+        }
+
+        .gk-switches a {
+            min-width: 58px;
+            text-align: center;
+            padding: 11px 16px;
+            border-radius: 999px;
+            background: var(--gk-surface-low);
+            color: #65716d;
+            font-size: 14px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all .2s ease;
+        }
+
+        .gk-switches a:hover {
+            color: #33514a;
+            text-decoration: none;
+            transform: translateY(-1px);
+        }
+
+        .gk-switches a.active {
+            background: linear-gradient(135deg, var(--gk-primary), #0d8e75);
+            color: #fff;
+            box-shadow: 0 12px 28px rgba(0, 107, 89, 0.18);
+        }
+
+        .gk-curve {
+            position: relative;
+            height: 360px;
+            border-radius: 30px;
+            overflow: hidden;
+            background:
+                linear-gradient(180deg, rgba(255,255,255,0.95) 0%, rgba(248, 252, 251, 0.86) 100%);
+        }
+
+        .gk-curve-svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .gk-curve-grid {
+            position: absolute;
+            inset: 34px 18px 44px;
+            display: grid;
+            grid-template-rows: repeat(4, 1fr);
+            pointer-events: none;
+        }
+
+        .gk-curve-grid span {
+            border-top: 1px dashed rgba(0, 107, 89, 0.12);
+        }
+
+        .gk-curve-axis {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 14px;
+            color: #899591;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .gk-curve-points {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+
+        .gk-curve-point {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            border-radius: 999px;
+            border: 3px solid rgba(255,255,255,0.96);
+            background: linear-gradient(135deg, var(--gk-primary), var(--gk-accent));
+            box-shadow: 0 10px 22px rgba(0, 107, 89, 0.2);
+            transform: translate(-50%, -50%);
+            pointer-events: auto;
+            cursor: pointer;
+        }
+
+        .gk-curve-point::before {
+            content: "";
+            position: absolute;
+            left: 50%;
+            bottom: calc(100% + 6px);
+            transform: translateX(-50%) translateY(8px);
+            opacity: 0;
+            pointer-events: none;
+            width: 14px;
+            height: 14px;
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 4px;
+            box-shadow: 0 14px 26px rgba(15, 23, 42, 0.12);
+            transition: opacity .18s ease, transform .18s ease;
+            z-index: 5;
+            rotate: 45deg;
+        }
+
+        .gk-curve-point::after {
+            content: attr(data-date) "\A活跃 " attr(data-value);
+            position: absolute;
+            left: 50%;
+            bottom: calc(100% + 12px);
+            transform: translateX(-50%) translateY(8px);
+            opacity: 0;
+            pointer-events: none;
+            white-space: pre-line;
+            min-width: 112px;
+            padding: 12px 14px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.96);
+            color: #0f1715;
+            font-size: 12px;
+            line-height: 1.6;
+            font-weight: 800;
+            letter-spacing: 0.01em;
+            box-shadow: 0 18px 34px rgba(15, 23, 42, 0.14);
+            transition: opacity .18s ease, transform .18s ease;
+            z-index: 6;
+        }
+
+        .gk-curve-point:hover::before,
+        .gk-curve-point:hover::after {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .gk-curve-point.last {
+            width: 18px;
+            height: 18px;
+            box-shadow: 0 14px 28px rgba(0, 107, 89, 0.28);
+        }
+
+        .gk-list-line {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .gk-list-title {
+            font-size: 16px;
+            font-weight: 900;
+            color: #101414;
+        }
+
+        .gk-list-meta {
+            margin-top: 8px;
+            color: #7c8884;
+            font-size: 13px;
+            line-height: 1.65;
+        }
+
+        .gk-soft-meta {
+            margin-top: 6px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            color: #70807a;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .gk-soft-meta span {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 10px;
+            border-radius: 999px;
+            background: #f2f6f5;
+        }
+
+        .gk-table-shell {
+            display: grid;
+            grid-template-columns: minmax(0, 1.9fr) minmax(320px, .85fr);
+            gap: 28px;
+        }
+
+        .gk-table-card,
+        .gk-side-card,
+        .gk-bottom-card {
+            background: rgba(255,255,255,0.82);
+            backdrop-filter: blur(20px);
+            border-radius: var(--gk-radius);
+            box-shadow: var(--gk-shadow);
+            overflow: hidden;
+        }
+
+        .gk-table-header,
+        .gk-side-header,
+        .gk-bottom-header {
+            padding: 24px 26px;
+        }
+
+        .gk-section-heading {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 900;
+            color: #111827;
+        }
+
+        .gk-section-link {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--gk-primary);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .gk-section-link:hover {
+            color: #0b8b72;
+            text-decoration: none;
+        }
+
+        .gk-table-head,
+        .gk-table-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1.4fr) minmax(120px, .8fr) 120px 54px;
+            gap: 18px;
+            align-items: center;
+            padding: 16px 26px;
+        }
+
+        .gk-table-head {
+            background: #f4f6f5;
+            color: #8a9691;
+            font-size: 12px;
+            font-weight: 900;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .gk-table-row {
+            border-top: 1px solid rgba(231, 237, 234, 0.75);
+        }
+
+        .gk-game-meta {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            min-width: 0;
+        }
+
+        .gk-game-badge {
+            width: 40px;
+            height: 40px;
+            border-radius: 18px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            font-weight: 900;
+            color: var(--gk-primary);
+            background: var(--gk-primary-soft);
+            flex-shrink: 0;
+        }
+
+        .gk-game-badge.soft {
+            color: #3d6458;
+            background: #edf2f1;
+        }
+
+        .gk-game-name {
+            font-size: 16px;
+            font-weight: 800;
+            color: #121919;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .gk-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .gk-pill.pending {
+            background: var(--gk-gold-soft);
+            color: #715500;
+        }
+
+        .gk-pill.success {
+            background: #e7f7f2;
+            color: #0d725f;
+        }
+
+        .gk-pill.error {
+            background: #ffe4e1;
+            color: #bc3c36;
+        }
+
+        .gk-pill.gray {
+            background: #eff3f2;
+            color: #62706b;
+        }
+
+        .gk-pill.dot::before {
+            content: "";
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            background: currentColor;
+            margin-right: 8px;
+            opacity: 0.85;
+        }
+
+        .gk-ellipsis {
+            color: #9aa5a1;
+            font-size: 26px;
+            line-height: 1;
+            text-align: right;
+            font-weight: 700;
+        }
+
+        .gk-side-body {
+            padding: 0 26px 26px;
+        }
+
+        .gk-progress-block {
+            margin-bottom: 24px;
+        }
+
+        .gk-progress-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 14px;
+            font-weight: 800;
+            color: #26312d;
+        }
+
+        .gk-progress-track {
+            width: 100%;
+            height: 10px;
+            border-radius: 999px;
+            background: #edf2f1;
+            overflow: hidden;
+        }
+
+        .gk-progress-track span {
+            display: block;
+            height: 100%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, var(--gk-primary), #0c8a71);
+        }
+
+        .gk-status-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .gk-status-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 18px 20px;
+            border-radius: 24px;
+            background: #f4f7f6;
+        }
+
+        .gk-status-item.alert {
+            background: var(--gk-red-soft);
+        }
+
+        .gk-status-main {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            min-width: 0;
+        }
+
+        .gk-status-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 18px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #dff7f0;
+            color: var(--gk-primary);
+            font-size: 16px;
+        }
+
+        .gk-status-item.alert .gk-status-icon {
+            background: rgba(195, 63, 56, 0.12);
+            color: var(--gk-red);
+        }
+
+        .gk-status-title {
+            font-size: 16px;
+            font-weight: 800;
+            color: #151a1a;
+        }
+
+        .gk-status-value {
+            font-size: 14px;
+            font-weight: 900;
+            color: #101919;
+        }
+
+        .gk-status-item.alert .gk-status-value {
+            color: var(--gk-red);
+        }
+
+        .gk-bottom-card {
+            padding: 28px 30px;
+        }
+
+        .gk-bottom-title {
+            margin: 0 0 10px;
+            font-size: 18px;
+            font-weight: 900;
+            color: #101414;
+        }
+
+        .gk-category-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            margin-bottom: 20px;
+            justify-content: flex-end;
+        }
+
+        .gk-legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #69746f;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .gk-legend-item::before {
+            content: "";
+            width: 12px;
+            height: 12px;
+            border-radius: 999px;
+            background: var(--gk-primary);
+        }
+
+        .gk-legend-item.c2::before { background: var(--gk-accent); }
+        .gk-legend-item.c3::before { background: var(--gk-gold); }
+        .gk-legend-item.c4::before { background: #a6e3d5; }
+
+        .gk-category-list {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .gk-category-item {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .gk-category-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .gk-category-name {
+            font-size: 16px;
+            font-weight: 900;
+            color: #111414;
+        }
+
+        .gk-category-value {
+            font-size: 16px;
+            font-weight: 900;
+            color: #111414;
+        }
+
+        .gk-category-track {
+            height: 18px;
+            border-radius: 999px;
+            background: #eef2f1;
+            overflow: hidden;
+        }
+
+        .gk-category-bar {
+            height: 100%;
+            border-radius: inherit;
+            background: var(--gk-primary);
+        }
+
+        .gk-category-bar.c2 { background: var(--gk-accent); }
+        .gk-category-bar.c3 { background: var(--gk-gold); }
+        .gk-category-bar.c4 { background: #a6e3d5; }
+
+        .gk-footer {
+            margin-top: 34px;
+            text-align: center;
+            color: #95a29d;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 0.16em;
+        }
+
+        .gk-footer-links {
+            margin-top: 12px;
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+        }
+
+        .gk-footer-links a {
+            color: var(--gk-primary);
+            font-size: 12px;
+            font-weight: 800;
+        }
+
+        @media (max-width: 1480px) {
+            .gk-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .gk-table-shell { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 1100px) {
+            .gk-grid-3,
+            .gk-grid-2 { grid-template-columns: 1fr; }
+            .gk-panel-title { font-size: 30px; }
+            .gk-page-title h1 { font-size: 42px; }
+        }
+
+        @media (max-width: 760px) {
+            .gk-grid-4 { grid-template-columns: 1fr; }
+            .gk-table-head,
+            .gk-table-row {
+                grid-template-columns: minmax(0, 1fr) 92px 100px 30px;
+                gap: 10px;
+                padding-left: 16px;
+                padding-right: 16px;
+            }
+            .gk-panel,
+            .gk-bottom-card,
+            .gk-kpi-card {
+                border-radius: 22px;
+            }
+            .gk-panel,
+            .gk-bottom-card {
+                padding-left: 18px;
+                padding-right: 18px;
+            }
+            .gk-panel-header,
+            .gk-table-header,
+            .gk-side-header,
+            .gk-bottom-header {
+                padding-left: 0;
+                padding-right: 0;
+            }
+            .gk-side-body {
+                padding-left: 0;
+                padding-right: 0;
+            }
+            .gk-page-title h1 { font-size: 34px; }
+            .gk-panel-title { font-size: 24px; }
+            .gk-kpi-value { font-size: 44px; }
+            .gk-curve { height: 300px; }
+            .gk-category-legend { justify-content: flex-start; }
+        }
+    </style>
+</head>
+<body class="gray-bg">
+<div class="container-div gk-sanctuary">
+    <div class="gk-shell">
+        <div class="gk-page-title">
+            <h1 th:text="${homeMode == 'main'} ? '果壳云台' : '果壳运营数据仪表盘'">果壳云台</h1>
+            <p>把游戏内容、采集站点、批量任务、榜单运营和在线用户放在同一张运营桌面里，帮助我们更快发现问题，更稳推进发布节奏。</p>
+        </div>
+
+        <div class="gk-grid gk-grid-4">
+            <section class="gk-kpi-card gk-card">
+                <div class="gk-kpi-head">
+                    <span class="gk-kpi-icon"><i class="fa fa-users"></i></span>
+                    <span class="gk-kpi-trend"><i class="fa fa-line-chart"></i> <span th:text="|+${stats.activeUser7dCount}|">+0</span></span>
+                </div>
+                <div class="gk-kpi-value" th:text="${stats.userCount}">0</div>
+                <div class="gk-kpi-label">总用户数</div>
+            </section>
+
+            <section class="gk-kpi-card gk-card">
+                <div class="gk-kpi-head">
+                    <span class="gk-kpi-icon mint"><i class="fa fa-bolt"></i></span>
+                    <span class="gk-kpi-trend">
+                        <i class="fa fa-line-chart"></i>
+                        <span th:text="${stats.userCount > 0} ? |+${(stats.activeUser7dCount * 100 / stats.userCount) > 0 ? (stats.activeUser7dCount * 100 / stats.userCount) : 1}%| : '+0%'">+0%</span>
+                    </span>
+                </div>
+                <div class="gk-kpi-value" th:text="${stats.activeUser7dCount}">0</div>
+                <div class="gk-kpi-label">7日活跃</div>
+            </section>
+
+            <section class="gk-kpi-card gk-card">
+                <div class="gk-kpi-head">
+                    <span class="gk-kpi-icon gold"><i class="fa fa-gamepad"></i></span>
+                    <span class="gk-kpi-trend">
+                        <i class="fa fa-gamepad"></i>
+                        <span th:text="${stats.gameCount > 0} ? |+${(stats.publishedGameCount * 100 / stats.gameCount) > 0 ? (stats.publishedGameCount * 100 / stats.gameCount) : 1}%| : '+0%'">+0%</span>
+                    </span>
+                </div>
+                <div class="gk-kpi-value" th:text="|${stats.gameCount}|">0</div>
+                <div class="gk-kpi-label">游戏总数</div>
+            </section>
+
+            <section class="gk-kpi-card gk-card">
+                <div class="gk-kpi-head">
+                    <span class="gk-kpi-icon"><i class="fa fa-tasks"></i></span>
+                    <span class="gk-kpi-badge" th:text="${stats.runningJobCount > 0} ? '加速中' : '稳定'">稳定</span>
+                </div>
+                <div class="gk-kpi-value" th:text="${stats.runningJobCount + stats.queuedJobCount}">0</div>
+                <div class="gk-kpi-label">采集任务</div>
+            </section>
+        </div>
+
+                <section class="gk-panel" style="margin-top: 32px;">
+            <div class="gk-panel-header">
+                <div>
+                    <h2 class="gk-panel-title">用户增长与留存</h2>
+                    <div class="gk-panel-subtitle" th:text="${stats.trendDescription}">
+                        基于最近 30 天真实登录行为绘制活跃趋势，用来观察用户留存温度与运营波峰。
+                    </div>
+                </div>
+                <div class="gk-switches">
+                    <a th:href="${trendRealtimeUrl}" th:classappend="${trendMode == 'realtime'} ? ' active' : ''">实时</a>
+                    <a th:href="${trendThirtyDayUrl}" th:classappend="${trendMode == '30d'} ? ' active' : ''">30 天</a>
+                    <a th:href="${trendRetentionUrl}" th:classappend="${trendMode == 'retention'} ? ' active' : ''">留存</a>
+                </div>
+            </div>
+            <div class="gk-curve">
+                <div class="gk-curve-grid">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <svg class="gk-curve-svg" preserveAspectRatio="none" viewBox="0 0 1000 300">
+                    <defs>
+                        <linearGradient id="gkCurveGradient" x1="0" x2="0" y1="0" y2="1">
+                            <stop offset="0%" stop-color="#006b59" stop-opacity="0.18"></stop>
+                            <stop offset="100%" stop-color="#006b59" stop-opacity="0"></stop>
+                        </linearGradient>
+                    </defs>
+                    <path th:attr="d=${stats.trendAreaPath}" d="M0,220 L1000,220 L1000,300 L0,300 Z" fill="url(#gkCurveGradient)"></path>
+                    <path th:attr="d=${stats.trendLinePath}" d="M0,220 L1000,220" fill="none" stroke="#00c9af" stroke-linecap="round" stroke-width="4"></path>
+                </svg>
+                <div class="gk-curve-points">
+                    <span class="gk-curve-point"
+                          th:each="item,iterStat : ${stats.activeUserTrend}"
+                          th:classappend="${iterStat.last} ? ' last' : ''"
+                          th:attr="data-date=${item.dayLabel},data-value=${item.activeCount}"
+                          th:style="|left:${item.xPercent}%;top:${item.yPercent}%;|"></span>
+                </div>
+            </div>
+            <div class="gk-curve-axis">
+                <span th:text="${stats.trendLabelStart}">03-23</span>
+                <span th:text="${stats.trendLabelMidA}">04-01</span>
+                <span th:text="${stats.trendLabelMidB}">04-10</span>
+                <span th:text="${stats.trendLabelEnd}">04-21</span>
+            </div>
+        </section>
+
+        <div class="gk-table-shell" style="margin-top: 30px;">
+            <section class="gk-table-card">
+                <div class="gk-table-header">
+                    <div class="gk-panel-header" style="margin-bottom: 0;">
+                        <h3 class="gk-section-heading">近期内容提交</h3>
+                        <a class="gk-section-link" th:href="@{/gk/game}">
+                            查看全部 <i class="fa fa-long-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+                <div class="gk-table-head">
+                    <div>游戏名称</div>
+                    <div>来源站点</div>
+                    <div>状态</div>
+                    <div style="text-align:right;">操作</div>
+                </div>
+                <div th:if="${#lists.isEmpty(stats.recentGames)}" class="gk-table-row">
+                    <div class="gk-game-name">暂无最近游戏动态</div>
+                    <div>-</div>
+                    <div><span class="gk-pill gray">空</span></div>
+                    <div class="gk-ellipsis">--</div>
+                </div>
+                <div class="gk-table-row" th:each="item,iterStat : ${stats.recentGames}">
+                    <div class="gk-game-meta">
+                        <span class="gk-game-badge" th:classappend="${iterStat.index % 3 == 2} ? ' soft' : ''"
+                              th:text="${#strings.substring(item.gameName,0,1)}">G</span>
+                        <div>
+                            <div class="gk-game-name" th:text="${item.gameName}">游戏名称</div>
+                            <div class="gk-soft-meta">
+                                <span th:text="${item.categoryName}">分类</span>
+                                <span th:text="${item.updateTimeText}">04-21 18:00</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="font-size:15px;color:#45534f;" th:text="${item.sourceSiteName}">来源站点</div>
+                    <div>
+                        <span class="gk-pill"
+                              th:classappend="${item.publishStatus == 'published'} ? ' success' : (${item.publishStatus == 'draft' or item.publishStatus == 'pending'} ? ' pending' : ' error')"
+                              th:text="${item.publishStatus == 'published'} ? '已上架' : (${item.publishStatus == 'offline'} ? '已下架' : '待处理')">待处理</span>
+                    </div>
+                    <div style="text-align:right;">
+                        <a class="gk-section-link" th:href="@{/gk/game/edit/{gameId}(gameId=${item.gameId})}">查看</a>
+                    </div>
+                </div>
+            </section>
+
+            <aside class="gk-side-card">
+                <div class="gk-side-header">
+                    <h3 class="gk-section-heading">系统状态</h3>
+                </div>
+                <div class="gk-side-body">
+                    <div class="gk-progress-block">
+                        <div class="gk-progress-row">
+                            <span>内容发布率</span>
+                            <strong th:text="${stats.gameCount > 0} ? |${T(java.lang.Math).round(stats.publishedGameCount * 100.0 / stats.gameCount)}%| : '0%'">0%</strong>
+                        </div>
+                        <div class="gk-progress-track">
+                            <span th:style="|width:${stats.gameCount > 0 ? T(java.lang.Math).round(stats.publishedGameCount * 100.0 / stats.gameCount) : 0}%;|"></span>
+                        </div>
+                    </div>
+                    <div class="gk-status-list">
+                        <div class="gk-status-item">
+                            <div class="gk-status-main">
+                                <span class="gk-status-icon"><i class="fa fa-globe"></i></span>
+                                <div class="gk-status-title">在线会话</div>
+                            </div>
+                            <div class="gk-status-value" th:text="|${stats.onlineUserCount} 个会话|">0 个会话</div>
+                        </div>
+                        <div class="gk-status-item">
+                            <div class="gk-status-main">
+                                <span class="gk-status-icon"><i class="fa fa-rss"></i></span>
+                                <div class="gk-status-title">活跃采集站点</div>
+                            </div>
+                            <div class="gk-status-value" th:text="|${stats.activeSourceSiteCount}/${stats.sourceSiteCount}|">0/0</div>
+                        </div>
+                        <div class="gk-status-item">
+                            <div class="gk-status-main">
+                                <span class="gk-status-icon"><i class="fa fa-cubes"></i></span>
+                                <div class="gk-status-title">待补全内容</div>
+                            </div>
+                            <div class="gk-status-value" th:text="|${stats.pendingFillCount} 条|">0 条</div>
+                        </div>
+                        <div class="gk-status-item">
+                            <div class="gk-status-main">
+                                <span class="gk-status-icon"><i class="fa fa-clock-o"></i></span>
+                                <div class="gk-status-title">当前客户端</div>
+                            </div>
+                            <div class="gk-status-value" th:text="${stats.currentClientVersion}">-</div>
+                        </div>
+                        <div class="gk-status-item alert">
+                            <div class="gk-status-main">
+                                <span class="gk-status-icon"><i class="fa fa-warning"></i></span>
+                                <div class="gk-status-title">登录失败率</div>
+                            </div>
+                            <div class="gk-status-value"
+                                 th:text="${(stats.loginSuccess7dCount + stats.loginFail7dCount) > 0} ? |${T(java.lang.Math).round(stats.loginFail7dCount * 100.0 / (stats.loginSuccess7dCount + stats.loginFail7dCount))}%| : '0%'">0%</div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+
+        <section class="gk-bottom-card" style="margin-top: 30px;">
+            <div class="gk-panel-header" style="margin-bottom: 20px;">
+                <div>
+                    <h3 class="gk-panel-title" style="font-size: 28px;">热门游戏品类表现</h3>
+                    <div class="gk-panel-subtitle">基于真实分类收录量和已发布数量，快速判断当前内容分布和供给重心。</div>
+                </div>
+                <div class="gk-category-legend">
+                    <span class="gk-legend-item">主力品类</span>
+                    <span class="gk-legend-item c2">增长品类</span>
+                    <span class="gk-legend-item c3">精品品类</span>
+                    <span class="gk-legend-item c4">潜力品类</span>
+                </div>
+            </div>
+
+            <div class="gk-category-list">
+                <div class="gk-category-item" th:each="item,iterStat : ${stats.topCategories}">
+                    <div class="gk-category-header">
+                        <span class="gk-category-name" th:text="${item.categoryName}">分类</span>
+                        <span class="gk-category-value" th:text="|${item.progressPercent}%|">0%</span>
+                    </div>
+                    <div class="gk-category-track">
+                        <div class="gk-category-bar"
+                             th:classappend="${iterStat.index == 1} ? ' c2' : (${iterStat.index == 2} ? ' c3' : (${iterStat.index == 3} ? ' c4' : ''))"
+                             th:style="|width:${item.progressPercent}%;|"></div>
+                    </div>
+                </div>
+                <div class="gk-category-item" th:if="${#lists.isEmpty(stats.topCategories)}">
+                    <div class="gk-category-name">暂无分类统计</div>
+                </div>
+            </div>
+        </section>
+
+        <div class="gk-grid gk-grid-2" style="margin-top: 30px;">
+            <section class="gk-bottom-card">
+                <div class="gk-bottom-header">
+                    <h3 class="gk-bottom-title">近期采集任务</h3>
+                </div>
+                <ul class="gk-list" style="margin:0;padding:0;list-style:none;">
+                    <li th:if="${#lists.isEmpty(stats.recentJobs)}" style="padding: 6px 0;color:#7b8884;">暂无批量采集任务</li>
+                    <li th:each="item : ${stats.recentJobs}" style="padding: 14px 0;border-top: 1px solid rgba(231,237,234,.75);">
+                        <div class="gk-list-line">
+                            <div class="gk-list-title" th:text="|${item.siteName} / ${item.requestedPageLabel}|">站点 / Page 1</div>
+                            <span class="gk-pill"
+                                  th:classappend="${item.jobStatus == 'completed'} ? ' success' : (${item.jobStatus == 'failed'} ? ' error' : (${item.jobStatus == 'running'} ? ' pending' : ' gray'))"
+                                  th:text="${item.jobStatus == 'completed'} ? '已完成' : (${item.jobStatus == 'failed'} ? '失败' : (${item.jobStatus == 'running'} ? '进行中' : '排队中'))">进行中</span>
+                        </div>
+                        <div class="gk-list-meta"
+                             th:text="|成功 ${item.successCount} · 失败 ${item.failedCount} · 跳过 ${item.skippedCount} · 共 ${item.totalItems} 条 · ${item.updateTimeText}|">成功 0 · 失败 0 · 跳过 0 · 共 0 条 · 04-21 18:00</div>
+                    </li>
+                </ul>
+            </section>
+
+            <section class="gk-bottom-card">
+                <div class="gk-bottom-header">
+                    <h3 class="gk-bottom-title">榜单与快捷入口</h3>
+                </div>
+                <div class="gk-actions" style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:18px;">
+                    <a class="btn btn-primary btn-sm" th:href="@{/gk/game}">游戏管理</a>
+                    <a class="btn btn-success btn-sm" th:href="@{/gk/batchScrape}">批量采集</a>
+                    <a class="btn btn-warning btn-sm" th:href="@{/gk/rankingBoard}">榜单运营</a>
+                    <a class="btn btn-info btn-sm" th:href="@{/gk/category}">分类管理</a>
+                    <a class="btn btn-default btn-sm" th:href="@{/monitor/online}">在线会话</a>
+                    <a class="btn btn-default btn-sm" th:href="@{/monitor/server}">服务监控</a>
+                </div>
+                <ul class="gk-list" style="margin:0;padding:0;list-style:none;">
+                    <li th:if="${#lists.isEmpty(stats.rankingBoards)}" style="padding: 6px 0;color:#7b8884;">暂无榜单数据</li>
+                    <li th:each="item : ${stats.rankingBoards}" style="padding: 14px 0;border-top: 1px solid rgba(231,237,234,.75);">
+                        <div class="gk-list-line">
+                            <div class="gk-list-title" th:text="${item.boardName}">榜单</div>
+                            <span class="gk-pill" th:classappend="${item.status == '0'} ? ' success' : ' gray'"
+                                  th:text="${item.status == '0'} ? '启用中' : '已停用'">启用中</span>
+                        </div>
+                        <div class="gk-list-meta" th:text="|${item.boardType} · 条目 ${item.entryCount}|">综合榜单 · 条目 0</div>
+                    </li>
+                </ul>
+            </section>
+        </div>
+
+        <div class="gk-footer">
+            果壳游戏管理系统 · A1
+            <div class="gk-footer-links">
+                <a href="javascript:;">系统日志</a>
+                <a href="javascript:;">隐私协议</a>
+                <a href="javascript:;">合规状态</a>
+            </div>
+        </div>
+    </div>
+</div>
+<script th:inline="javascript">
+    (function () {
+        var trendMode = /*[[${trendMode}]]*/ '30d';
+        var interval = trendMode === 'realtime' ? 30000 : 60000;
+        window.setInterval(function () {
+            if (document.hidden) {
+                return;
+            }
+            window.location.reload();
+        }, interval);
+    })();
+</script>
+</body>
+</html>
+
+
+
+
+
+

@@ -1,0 +1,63 @@
+CREATE TABLE IF NOT EXISTS gk_remote_splash (
+    splash_id BIGINT NOT NULL AUTO_INCREMENT,
+    splash_title VARCHAR(128) NOT NULL,
+    image_url VARCHAR(512) NOT NULL,
+    image_source_type VARCHAR(16) NOT NULL DEFAULT 'remote',
+    target_url VARCHAR(512) DEFAULT '',
+    cycle_type VARCHAR(16) NOT NULL DEFAULT 'permanent',
+    active_from DATETIME DEFAULT NULL,
+    active_to DATETIME DEFAULT NULL,
+    status CHAR(1) NOT NULL DEFAULT '0',
+    sort_order INT NOT NULL DEFAULT 0,
+    create_by VARCHAR(64) DEFAULT '',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    update_by VARCHAR(64) DEFAULT '',
+    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    remark VARCHAR(255) DEFAULT '',
+    PRIMARY KEY (splash_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS gk_remote_notice (
+    remote_notice_id BIGINT NOT NULL AUTO_INCREMENT,
+    notice_title VARCHAR(128) NOT NULL,
+    notice_summary VARCHAR(255) DEFAULT '',
+    image_url VARCHAR(512) DEFAULT '',
+    image_source_type VARCHAR(16) NOT NULL DEFAULT 'remote',
+    button_text VARCHAR(32) DEFAULT '',
+    target_url VARCHAR(512) DEFAULT '',
+    frequency_mode VARCHAR(16) NOT NULL DEFAULT 'once',
+    active_from DATETIME DEFAULT NULL,
+    active_to DATETIME DEFAULT NULL,
+    status CHAR(1) NOT NULL DEFAULT '0',
+    sort_order INT NOT NULL DEFAULT 0,
+    create_by VARCHAR(64) DEFAULT '',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    update_by VARCHAR(64) DEFAULT '',
+    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    remark VARCHAR(255) DEFAULT '',
+    PRIMARY KEY (remote_notice_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS gk_remote_banner (
+    banner_id BIGINT NOT NULL AUTO_INCREMENT,
+    banner_title VARCHAR(128) NOT NULL,
+    banner_label VARCHAR(32) DEFAULT '',
+    banner_summary VARCHAR(255) DEFAULT '',
+    image_url VARCHAR(512) DEFAULT '',
+    image_source_type VARCHAR(16) NOT NULL DEFAULT 'remote',
+    target_url VARCHAR(512) DEFAULT '',
+    button_text VARCHAR(32) DEFAULT '',
+    theme_name VARCHAR(16) NOT NULL DEFAULT 'primary',
+    source_type VARCHAR(16) NOT NULL DEFAULT 'custom',
+    linked_game_id BIGINT DEFAULT NULL,
+    active_from DATETIME DEFAULT NULL,
+    active_to DATETIME DEFAULT NULL,
+    status CHAR(1) NOT NULL DEFAULT '0',
+    sort_order INT NOT NULL DEFAULT 0,
+    create_by VARCHAR(64) DEFAULT '',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    update_by VARCHAR(64) DEFAULT '',
+    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    remark VARCHAR(255) DEFAULT '',
+    PRIMARY KEY (banner_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

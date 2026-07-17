@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:include="include :: header('&#x8865;&#x5168;&#x8BB0;&#x5F55;')" />
+</head>
+<body class="white-bg">
+<div class="wrapper wrapper-content animated fadeInRight ibox-content">
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="panel panel-default">
+                <div class="panel-heading">&#x6E38;&#x620F;&#x6982;&#x8981;</div>
+                <div class="panel-body" th:if="${game != null}">
+                    <p><strong>&#x6E38;&#x620F;&#x540D;&#x79F0;&#xFF1A;</strong><span th:text="${game.gameName}"></span></p>
+                    <p><strong>&#x8865;&#x5168;&#x72B6;&#x6001;&#xFF1A;</strong><span th:text="${game.autoFillStatus}"></span></p>
+                    <p><strong>&#x53D1;&#x5E03;&#x72B6;&#x6001;&#xFF1A;</strong><span th:text="${game.publishStatus}"></span></p>
+                    <p><strong>&#x65B0;&#x589E;&#x65B9;&#x5F0F;&#xFF1A;</strong><span th:text="${game.sourceType}"></span></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-12" th:if="${latestFillRecord != null}">
+            <div class="panel panel-info">
+                <div class="panel-heading">&#x6700;&#x65B0;&#x8865;&#x5168;&#x8BB0;&#x5F55;</div>
+                <div class="panel-body">
+                    <p><strong>ID&#xFF1A;</strong><span th:text="${latestFillRecord.fillRecordId}"></span></p>
+                    <p><strong>&#x6765;&#x6E90;&#x6A21;&#x5F0F;&#xFF1A;</strong><span th:text="${latestFillRecord.sourceMode}"></span></p>
+                    <p><strong>&#x91C7;&#x96C6;&#x7AD9;&#x70B9;&#xFF1A;</strong><span th:text="${latestFillRecord.sourceSiteName} ?: '-'"></span></p>
+                    <p><strong>&#x8F93;&#x5165;&#x540D;&#x79F0;&#xFF1A;</strong><span th:text="${latestFillRecord.inputName} ?: '-'"></span></p>
+                    <p><strong>&#x5173;&#x952E;&#x5B57;&#xFF1A;</strong><span th:text="${latestFillRecord.inputKeyword} ?: '-'"></span></p>
+                    <p><strong>&#x5339;&#x914D;&#x94FE;&#x63A5;&#xFF1A;</strong>
+                        <a th:if="${latestFillRecord.matchedUrl != null and latestFillRecord.matchedUrl != ''}" th:href="${latestFillRecord.matchedUrl}" th:text="${latestFillRecord.matchedUrl}" target="_blank"></a>
+                        <span th:if="${latestFillRecord.matchedUrl == null or latestFillRecord.matchedUrl == ''}">-</span>
+                    </p>
+                    <p><strong>&#x8865;&#x5168;&#x72B6;&#x6001;&#xFF1A;</strong><span th:text="${latestFillRecord.fillStatus}"></span></p>
+                    <p><strong>&#x5BA1;&#x6838;&#x72B6;&#x6001;&#xFF1A;</strong><span th:text="${latestFillRecord.reviewStatus}"></span></p>
+                    <p><strong>&#x5BA1;&#x6838;&#x5907;&#x6CE8;&#xFF1A;</strong><span th:text="${latestFillRecord.reviewNote} ?: '-'"></span></p>
+                    <p><strong>&#x521B;&#x5EFA;&#x65F6;&#x95F4;&#xFF1A;</strong><span th:text="${#dates.format(latestFillRecord.createTime, 'yyyy-MM-dd HH:mm:ss')}"></span></p>
+                    <div class="form-group" style="margin-top: 16px;">
+                        <label class="control-label">&#x4EBA;&#x5DE5;&#x786E;&#x8BA4;&#x5907;&#x6CE8;</label>
+                        <textarea id="reviewNote" class="form-control" rows="3" placeholder="&#x4F8B;&#x5982;&#xFF1A;&#x56FE;&#x6807;&#x3001;&#x622A;&#x56FE;&#x3001;&#x7B80;&#x4ECB;&#x5DF2;&#x4EBA;&#x5DE5;&#x6838;&#x5BF9;"></textarea>
+                    </div>
+                    <div class="btn-group-sm">
+                        <a class="btn btn-success" href="javascript:void(0)" th:onclick="'confirmFill(' + ${game.gameId} + ')'"><i class="fa fa-check"></i> &#x6807;&#x8BB0;&#x5DF2;&#x786E;&#x8BA4;</a>
+                        <a class="btn btn-warning" href="javascript:void(0)" th:onclick="'requeueFill(' + ${game.gameId} + ')'"><i class="fa fa-refresh"></i> &#x91CD;&#x65B0;&#x53D1;&#x8D77;&#x8865;&#x5168;</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-12" th:if="${latestFillPreview != null}">
+            <div class="panel panel-default">
+                <div class="panel-heading">&#x5019;&#x9009;&#x7ED3;&#x679C;&#x9884;&#x89C8;</div>
+                <div class="panel-body">
+                    <div class="row">
+                        <div class="col-sm-6"><p><strong>&#x540D;&#x79F0;&#xFF1A;</strong><span th:text="${latestFillPreview.gameName} ?: '-'"></span></p></div>
+                        <div class="col-sm-6"><p><strong>&#x7C7B;&#x578B;&#xFF1A;</strong><span th:text="${latestFillPreview.gameTypeText} ?: '-'"></span></p></div>
+                        <div class="col-sm-6"><p><strong>&#x5E73;&#x53F0;&#xFF1A;</strong><span th:text="${latestFillPreview.platformText} ?: '-'"></span></p></div>
+                        <div class="col-sm-6"><p><strong>&#x8BED;&#x8A00;&#xFF1A;</strong><span th:text="${latestFillPreview.languageText} ?: '-'"></span></p></div>
+                        <div class="col-sm-6"><p><strong>&#x8BC4;&#x5206;&#xFF1A;</strong><span th:text="${latestFillPreview.scoreValue} ?: '-'"></span></p></div>
+                        <div class="col-sm-6"><p><strong>&#x5927;&#x5C0F;&#xFF1A;</strong><span th:text="${latestFillPreview.initialFileSizeText} ?: '-'"></span></p></div>
+                        <div class="col-sm-6"><p><strong>&#x7248;&#x672C;&#xFF1A;</strong><span th:text="${latestFillPreview.initialVersionName} ?: '-'"></span></p></div>
+                        <div class="col-sm-6"><p><strong>&#x4E0B;&#x8F7D;&#x63D0;&#x4F9B;&#x65B9;&#xFF1A;</strong><span th:text="${latestFillPreview.primaryDownloadProvider} ?: '-'"></span></p></div>
+                    </div>
+                    <p><strong>&#x7B80;&#x4ECB;&#xFF1A;</strong><span th:text="${latestFillPreview.summary} ?: '-'"></span></p>
+                    <p><strong>&#x5C01;&#x9762;&#xFF1A;</strong>
+                        <a th:if="${latestFillPreview.coverUrl != null and latestFillPreview.coverUrl != ''}" th:href="${latestFillPreview.coverUrl}" th:text="${latestFillPreview.coverUrl}" target="_blank"></a>
+                        <span th:if="${latestFillPreview.coverUrl == null or latestFillPreview.coverUrl == ''}">-</span>
+                    </p>
+                    <p><strong>&#x4E0B;&#x8F7D;&#x94FE;&#x63A5;&#xFF1A;</strong>
+                        <a th:if="${latestFillPreview.primaryDownloadUrl != null and latestFillPreview.primaryDownloadUrl != ''}" th:href="${latestFillPreview.primaryDownloadUrl}" th:text="${latestFillPreview.primaryDownloadUrl}" target="_blank"></a>
+                        <span th:if="${latestFillPreview.primaryDownloadUrl == null or latestFillPreview.primaryDownloadUrl == ''}">-</span>
+                    </p>
+                    <p><strong>&#x63D0;&#x53D6;&#x7801;&#xFF1A;</strong><span th:text="${latestFillPreview.primaryExtractCode} ?: '-'"></span></p>
+                    <p><strong>&#x622A;&#x56FE;&#x6570;&#x91CF;&#xFF1A;</strong><span th:text="${latestFillPreview.screenshotUrls != null ? #lists.size(latestFillPreview.screenshotUrls) : 0}"></span></p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-12" th:if="${latestFillRecord == null}">
+            <div class="alert alert-warning">&#x5F53;&#x524D;&#x8FD8;&#x6CA1;&#x6709;&#x8865;&#x5168;&#x8BB0;&#x5F55;&#xFF0C;&#x53EF;&#x4EE5;&#x5148;&#x5728;&#x6E38;&#x620F;&#x5217;&#x8868;&#x91CC;&#x70B9;&#x201C;&#x91CD;&#x65B0;&#x8865;&#x5168;&#x201D;&#x521B;&#x5EFA;&#x4E00;&#x6761;&#x8BB0;&#x5F55;&#x3002;</div>
+        </div>
+
+        <div class="col-sm-12">
+            <div class="panel panel-default">
+                <div class="panel-heading">&#x5386;&#x53F2;&#x8BB0;&#x5F55;</div>
+                <div class="panel-body" style="padding: 0;">
+                    <table class="table table-striped table-bordered" style="margin-bottom: 0;">
+                        <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>&#x6765;&#x6E90;</th>
+                            <th>&#x8F93;&#x5165;&#x540D;&#x79F0;</th>
+                            <th>&#x5173;&#x952E;&#x5B57;</th>
+                            <th>&#x8865;&#x5168;&#x72B6;&#x6001;</th>
+                            <th>&#x5BA1;&#x6838;&#x72B6;&#x6001;</th>
+                            <th>&#x521B;&#x5EFA;&#x65F6;&#x95F4;</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="item : ${fillRecords}">
+                            <td th:text="${item.fillRecordId}"></td>
+                            <td th:text="${item.sourceSiteName != null ? item.sourceSiteName : item.sourceMode}"></td>
+                            <td th:text="${item.inputName} ?: '-'"></td>
+                            <td th:text="${item.inputKeyword} ?: '-'"></td>
+                            <td th:text="${item.fillStatus}"></td>
+                            <td th:text="${item.reviewStatus}"></td>
+                            <td th:text="${#dates.format(item.createTime, 'yyyy-MM-dd HH:mm:ss')}"></td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(fillRecords)}">
+                            <td colspan="7" class="text-center">&#x6682;&#x65E0;&#x8865;&#x5168;&#x8BB0;&#x5F55;</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<th:block th:include="include :: footer" />
+<script th:inline="javascript">
+    var prefix = ctx + "gk/game";
+
+    function handleActionResult(result) {
+        if (result.code === 0) {
+            if (parent && parent.$ && parent.$.table) {
+                parent.$.table.refresh();
+            }
+            $.modal.msgSuccess(result.msg || "操作成功");
+            window.location.reload();
+            return;
+        }
+        $.modal.alertError(result.msg || "操作失败");
+    }
+
+    function confirmFill(gameId) {
+        var reviewNote = $("#reviewNote").val();
+        $.modal.confirm("\u786e\u5b9a\u5c06\u8fd9\u6761\u8865\u5168\u8bb0\u5f55\u6807\u8bb0\u4e3a\u5df2\u786e\u8ba4\u5417\uff1f", function() {
+            $.ajax({
+                url: prefix + "/fill/confirm/" + gameId,
+                type: "post",
+                dataType: "json",
+                data: {"reviewNote": reviewNote},
+                success: handleActionResult
+            });
+        });
+    }
+
+    function requeueFill(gameId) {
+        $.modal.confirm("\u786e\u5b9a\u91cd\u65b0\u53d1\u8d77\u8865\u5168\u5417\uff1f", function() {
+            $.ajax({
+                url: prefix + "/fill/requeue/" + gameId,
+                type: "post",
+                dataType: "json",
+                success: handleActionResult
+            });
+        });
+    }
+</script>
+</body>
+</html>

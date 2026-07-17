@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.GkGameMapper">
+    <resultMap type="com.ruoyi.system.domain.GkGame" id="GkGameResult">
+        <result property="gameId" column="game_id"/>
+        <result property="gameName" column="game_name"/>
+        <result property="subName" column="sub_name"/>
+        <result property="summary" column="summary"/>
+        <result property="description" column="description"/>
+        <result property="coverUrl" column="cover_url"/>
+        <result property="iconUrl" column="icon_url"/>
+        <result property="screenshotUrlsText" column="screenshot_urls_text"/>
+        <result property="tagText" column="tag_text"/>
+        <result property="primaryCategoryId" column="primary_category_id"/>
+        <result property="categoryName" column="category_name"/>
+        <result property="sourceSiteId" column="source_site_id"/>
+        <result property="sourceSiteName" column="site_name"/>
+        <result property="sourceType" column="source_type"/>
+        <result property="sourceUrl" column="source_url"/>
+        <result property="sourceKeyword" column="source_keyword"/>
+        <result property="developerName" column="developer_name"/>
+        <result property="publisherName" column="publisher_name"/>
+        <result property="platformText" column="platform_text"/>
+        <result property="languageText" column="language_text"/>
+        <result property="publishYear" column="publish_year"/>
+        <result property="gameTypeText" column="game_type_text"/>
+        <result property="systemRequirementText" column="system_requirement_text"/>
+        <result property="techSpecText" column="tech_spec_text"/>
+        <result property="scoreValue" column="score_value"/>
+        <result property="autoFillStatus" column="auto_fill_status"/>
+        <result property="publishStatus" column="publish_status"/>
+        <result property="recommendStatus" column="recommend_status"/>
+        <result property="currentVersionId" column="current_version_id"/>
+        <result property="initialVersionName" column="initial_version_name"/>
+        <result property="initialVersionCode" column="initial_version_code"/>
+        <result property="initialFileSizeText" column="initial_file_size_text"/>
+        <result property="initialDownloadPolicyId" column="initial_download_policy_id"/>
+        <result property="primaryDownloadUrl" column="primary_download_url"/>
+        <result property="primaryExtractCode" column="primary_extract_code"/>
+        <result property="primaryDownloadProvider" column="primary_download_provider"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <sql id="selectGameVo">
+        select g.game_id, g.game_name, g.sub_name, g.summary, cast(g.description as char) as description,
+               g.cover_url, g.icon_url,
+               (select group_concat(asset_url separator '\n') from gk_game_asset ga where ga.game_id = g.game_id and ga.asset_type = 'screenshot' order by ga.sort_order asc) as screenshot_urls_text,
+               g.tag_text, g.primary_category_id, c.category_name, g.source_site_id, ss.site_name,
+               g.source_type, g.source_url, g.source_keyword, g.developer_name, g.publisher_name,
+               g.platform_text, g.language_text, g.publish_year, g.game_type_text,
+               cast(g.system_requirement_text as char) as system_requirement_text,
+               cast(g.tech_spec_text as char) as tech_spec_text,
+               g.score_value,
+               g.auto_fill_status, g.publish_status, g.recommend_status, g.current_version_id,
+               cv.version_name as initial_version_name,
+               cv.version_code as initial_version_code,
+               cv.file_size_text as initial_file_size_text,
+               cv.download_policy_id as initial_download_policy_id,
+               (select ds.download_url from gk_game_download_source ds where ds.version_id = g.current_version_id order by ds.priority asc, ds.download_source_id asc limit 1) as primary_download_url,
+               (select ds.extract_code from gk_game_download_source ds where ds.version_id = g.current_version_id order by ds.priority asc, ds.download_source_id asc limit 1) as primary_extract_code,
+               (select ds.provider_name from gk_game_download_source ds where ds.version_id = g.current_version_id order by ds.priority asc, ds.download_source_id asc limit 1) as primary_download_provider,
+               g.create_by, g.create_time, g.update_by, g.update_time, g.remark
+        from gk_game g
+        left join gk_category c on c.category_id = g.primary_category_id
+        left join gk_source_site ss on ss.source_site_id = g.source_site_id
+        left join gk_game_version cv on cv.version_id = g.current_version_id
+    </sql>
+
+    <select id="selectGameById" parameterType="Long" resultMap="GkGameResult">
+        <include refid="selectGameVo"/>
+        where g.game_id = #{gameId}
+    </select>
+
+    <select id="selectGameBySourceUrl" parameterType="String" resultMap="GkGameResult">
+        <include refid="selectGameVo"/>
+        where g.source_url = #{sourceUrl}
+        order by g.game_id desc
+        limit 1
+    </select>
+
+    <select id="selectGameList" parameterType="com.ruoyi.system.domain.GkGame" resultMap="GkGameResult">
+        <include refid="selectGameVo"/>
+        <where>
+            <if test="gameName != null and gameName != ''">
+                and g.game_name like concat('%', #{gameName}, '%')
+            </if>
+            <if test="publishStatus != null and publishStatus != ''">
+                and g.publish_status = #{publishStatus}
+            </if>
+            <if test="autoFillStatus != null and autoFillStatus != ''">
+                and g.auto_fill_status = #{autoFillStatus}
+            </if>
+            <if test="primaryCategoryId != null">
+                and (
+                    g.primary_category_id = #{primaryCategoryId}
+                    or exists (
+                        select 1
+                        from gk_game_category_rel gcr
+                        where gcr.game_id = g.game_id
+                          and gcr.category_id = #{primaryCategoryId}
+                    )
+                )
+            </if>
+        </where>
+        order by g.game_id desc
+    </select>
+
+    <insert id="insertGame" parameterType="com.ruoyi.system.domain.GkGame" useGeneratedKeys="true" keyProperty="gameId">
+        insert into gk_game
+        (game_name, sub_name, summary, description, cover_url, icon_url, tag_text, primary_category_id,
+         source_site_id, source_type, source_url, source_keyword, developer_name, publisher_name,
+         platform_text, language_text, publish_year, game_type_text, system_requirement_text, tech_spec_text, score_value, auto_fill_status, publish_status, recommend_status,
+         create_by, create_time, update_by, update_time, remark)
+        values
+        (#{gameName}, #{subName}, #{summary}, #{description}, #{coverUrl}, #{iconUrl}, #{tagText}, #{primaryCategoryId},
+         #{sourceSiteId}, #{sourceType}, #{sourceUrl}, #{sourceKeyword}, #{developerName}, #{publisherName},
+         #{platformText}, #{languageText}, #{publishYear}, #{gameTypeText}, #{systemRequirementText}, #{techSpecText}, #{scoreValue}, #{autoFillStatus}, #{publishStatus}, #{recommendStatus},
+         #{createBy}, sysdate(), #{updateBy}, sysdate(), #{remark})
+    </insert>
+
+    <update id="updateGame" parameterType="com.ruoyi.system.domain.GkGame">
+        update gk_game
+        <set>
+            <if test="gameName != null">game_name = #{gameName},</if>
+            <if test="subName != null">sub_name = #{subName},</if>
+            <if test="summary != null">summary = #{summary},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="coverUrl != null">cover_url = #{coverUrl},</if>
+            <if test="iconUrl != null">icon_url = #{iconUrl},</if>
+            <if test="tagText != null">tag_text = #{tagText},</if>
+            <if test="primaryCategoryId != null">primary_category_id = #{primaryCategoryId},</if>
+            <if test="sourceSiteId != null">source_site_id = #{sourceSiteId},</if>
+            <if test="sourceType != null">source_type = #{sourceType},</if>
+            <if test="sourceUrl != null">source_url = #{sourceUrl},</if>
+            <if test="sourceKeyword != null">source_keyword = #{sourceKeyword},</if>
+            <if test="developerName != null">developer_name = #{developerName},</if>
+            <if test="publisherName != null">publisher_name = #{publisherName},</if>
+            <if test="platformText != null">platform_text = #{platformText},</if>
+            <if test="languageText != null">language_text = #{languageText},</if>
+            <if test="publishYear != null">publish_year = #{publishYear},</if>
+            <if test="gameTypeText != null">game_type_text = #{gameTypeText},</if>
+            <if test="systemRequirementText != null">system_requirement_text = #{systemRequirementText},</if>
+            <if test="techSpecText != null">tech_spec_text = #{techSpecText},</if>
+            <if test="scoreValue != null">score_value = #{scoreValue},</if>
+            <if test="autoFillStatus != null">auto_fill_status = #{autoFillStatus},</if>
+            <if test="publishStatus != null">publish_status = #{publishStatus},</if>
+            <if test="recommendStatus != null">recommend_status = #{recommendStatus},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            update_time = sysdate(),
+            remark = #{remark}
+        </set>
+        where game_id = #{gameId}
+    </update>
+
+    <update id="updateGameCurrentVersion">
+        update gk_game set current_version_id = #{param2}, update_time = sysdate() where game_id = #{param1}
+    </update>
+
+    <update id="updateGamePrimaryCategory">
+        update gk_game
+        set primary_category_id = #{primaryCategoryId},
+            update_by = #{updateBy},
+            update_time = sysdate()
+        where game_id = #{gameId}
+    </update>
+
+    <update id="updateGameCategoryDisplay">
+        update gk_game
+        set primary_category_id = #{primaryCategoryId},
+            tag_text = #{tagText},
+            game_type_text = #{gameTypeText},
+            update_by = #{updateBy},
+            update_time = sysdate()
+        where game_id = #{gameId}
+    </update>
+
+    <update id="updateGameAutoFillStatus">
+        update gk_game
+        set auto_fill_status = #{autoFillStatus},
+            update_by = #{updateBy},
+            update_time = sysdate()
+        where game_id = #{gameId}
+    </update>
+
+    <update id="updateGamePublishStatus">
+        update gk_game
+        set publish_status = #{publishStatus},
+            update_by = #{updateBy},
+            update_time = sysdate()
+        where game_id = #{gameId}
+    </update>
+
+    <update id="updateGameRecommendStatus">
+        update gk_game
+        set recommend_status = #{recommendStatus},
+            update_by = #{updateBy},
+            update_time = sysdate()
+        where game_id = #{gameId}
+    </update>
+
+    <delete id="deleteGameByIds" parameterType="String">
+        delete from gk_game where game_id in
+        <foreach collection="array" item="gameId" open="(" separator="," close=")">
+            #{gameId}
+        </foreach>
+    </delete>
+</mapper>

@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.GkAutoFillRecordMapper">
+    <resultMap type="com.ruoyi.system.domain.GkAutoFillRecord" id="GkAutoFillRecordResult">
+        <result property="fillRecordId" column="fill_record_id"/>
+        <result property="gameId" column="game_id"/>
+        <result property="gameName" column="game_name"/>
+        <result property="sourceMode" column="source_mode"/>
+        <result property="sourceSiteId" column="source_site_id"/>
+        <result property="sourceSiteName" column="site_name"/>
+        <result property="inputName" column="input_name"/>
+        <result property="inputDownloadUrl" column="input_download_url"/>
+        <result property="inputSourceUrl" column="input_source_url"/>
+        <result property="inputKeyword" column="input_keyword"/>
+        <result property="matchedUrl" column="matched_url"/>
+        <result property="fillResultJson" column="fill_result_json"/>
+        <result property="fillStatus" column="fill_status"/>
+        <result property="reviewStatus" column="review_status"/>
+        <result property="reviewNote" column="review_note"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <sql id="selectAutoFillRecordVo">
+        select afr.fill_record_id, afr.game_id, g.game_name, afr.source_mode, afr.source_site_id, ss.site_name,
+               afr.input_name, afr.input_download_url, afr.input_source_url, afr.input_keyword, afr.matched_url,
+               cast(afr.fill_result_json as char) as fill_result_json, afr.fill_status, afr.review_status, afr.review_note,
+               afr.create_by, afr.create_time, afr.update_by, afr.update_time
+        from gk_auto_fill_record afr
+        left join gk_game g on g.game_id = afr.game_id
+        left join gk_source_site ss on ss.source_site_id = afr.source_site_id
+    </sql>
+
+    <select id="selectLatestAutoFillRecordByGameId" parameterType="Long" resultMap="GkAutoFillRecordResult">
+        <include refid="selectAutoFillRecordVo"/>
+        where afr.game_id = #{gameId}
+        order by afr.fill_record_id desc
+        limit 1
+    </select>
+
+    <select id="selectAutoFillRecordListByGameId" parameterType="Long" resultMap="GkAutoFillRecordResult">
+        <include refid="selectAutoFillRecordVo"/>
+        where afr.game_id = #{gameId}
+        order by afr.fill_record_id desc
+    </select>
+
+    <select id="selectAutoFillRecordById" parameterType="Long" resultMap="GkAutoFillRecordResult">
+        <include refid="selectAutoFillRecordVo"/>
+        where afr.fill_record_id = #{fillRecordId}
+    </select>
+
+    <insert id="insertAutoFillRecord" parameterType="com.ruoyi.system.domain.GkAutoFillRecord" useGeneratedKeys="true" keyProperty="fillRecordId">
+        insert into gk_auto_fill_record
+        (game_id, source_mode, source_site_id, input_name, input_download_url, input_source_url, input_keyword,
+         matched_url, fill_result_json, fill_status, review_status, review_note, create_by, create_time, update_by, update_time)
+        values
+        (#{gameId}, #{sourceMode}, #{sourceSiteId}, #{inputName}, #{inputDownloadUrl}, #{inputSourceUrl}, #{inputKeyword},
+         #{matchedUrl}, #{fillResultJson}, #{fillStatus}, #{reviewStatus}, #{reviewNote}, #{createBy}, sysdate(), #{updateBy}, sysdate())
+    </insert>
+
+    <update id="updateAutoFillRecord" parameterType="com.ruoyi.system.domain.GkAutoFillRecord">
+        update gk_auto_fill_record
+        <set>
+            <if test="sourceMode != null">source_mode = #{sourceMode},</if>
+            <if test="sourceSiteId != null">source_site_id = #{sourceSiteId},</if>
+            <if test="inputName != null">input_name = #{inputName},</if>
+            <if test="inputDownloadUrl != null">input_download_url = #{inputDownloadUrl},</if>
+            <if test="inputSourceUrl != null">input_source_url = #{inputSourceUrl},</if>
+            <if test="inputKeyword != null">input_keyword = #{inputKeyword},</if>
+            <if test="matchedUrl != null">matched_url = #{matchedUrl},</if>
+            <if test="fillResultJson != null">fill_result_json = #{fillResultJson},</if>
+            <if test="fillStatus != null">fill_status = #{fillStatus},</if>
+            <if test="reviewStatus != null">review_status = #{reviewStatus},</if>
+            <if test="reviewNote != null">review_note = #{reviewNote},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </set>
+        where fill_record_id = #{fillRecordId}
+    </update>
+
+    <update id="updateAutoFillRecordStatus">
+        update gk_auto_fill_record
+        set fill_status = #{fillStatus},
+            review_status = #{reviewStatus},
+            review_note = #{reviewNote},
+            update_by = #{updateBy},
+            update_time = sysdate()
+        where fill_record_id = #{fillRecordId}
+    </update>
+
+    <delete id="deleteAutoFillRecordByGameId" parameterType="Long">
+        delete from gk_auto_fill_record where game_id = #{gameId}
+    </delete>
+</mapper>

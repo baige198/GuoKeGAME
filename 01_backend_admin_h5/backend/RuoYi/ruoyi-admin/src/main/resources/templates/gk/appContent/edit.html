@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:include="include :: header('编辑APP内容')" />
+</head>
+<body class="white-bg">
+<div class="wrapper wrapper-content animated fadeInRight ibox-content">
+    <form class="form-horizontal m" id="form-app-content-edit">
+        <input name="contentId" type="hidden" th:value="${content['content_id']}">
+        <div class="form-group"><label class="col-sm-3 control-label is-required">名称：</label><div class="col-sm-8"><input name="contentName" class="form-control" type="text" required th:value="${content['content_name']}"></div></div>
+        <div class="form-group"><label class="col-sm-3 control-label">类型：</label><div class="col-sm-8"><select name="contentType" class="form-control"><option value="mobile_game" th:selected="${content['content_type'] == 'mobile_game'}">手机游戏</option><option value="mobile_app" th:selected="${content['content_type'] == 'mobile_app'}">手机软件</option></select></div></div>
+        <div class="form-group"><label class="col-sm-3 control-label">分类：</label><div class="col-sm-8"><select name="categoryId" class="form-control"><option value="">未分类</option><option th:each="category : ${categories}" th:value="${category['category_id']}" th:text="${category['category_name']}" th:selected="${category['category_id'] == content['category_id']}"></option></select></div></div>
+        <div class="form-group"><label class="col-sm-3 control-label">简介：</label><div class="col-sm-8"><textarea name="summary" class="form-control" rows="3" th:text="${content['summary']}"></textarea></div></div>
+        <div class="form-group"><label class="col-sm-3 control-label">详情：</label><div class="col-sm-8"><textarea name="description" class="form-control" rows="5" th:text="${content['description']}"></textarea></div></div>
+        <div class="form-group"><label class="col-sm-3 control-label">图标：</label><div class="col-sm-8"><input name="iconUrl" class="form-control" type="text" th:value="${content['icon_url']}"></div></div>
+        <div class="form-group"><label class="col-sm-3 control-label">封面：</label><div class="col-sm-8"><input name="coverUrl" class="form-control" type="text" th:value="${content['cover_url']}"></div></div>
+        <div class="form-group"><label class="col-sm-3 control-label">截图：</label><div class="col-sm-8"><textarea name="screenshotUrlsText" class="form-control" rows="4" th:text="${content['screenshot_urls_text']}"></textarea></div></div>
+        <div class="form-group"><label class="col-sm-3 control-label">标签：</label><div class="col-sm-8"><input name="tagText" class="form-control" type="text" th:value="${content['tag_text']}"></div></div>
+        <div class="form-group"><label class="col-sm-3 control-label">版本：</label><div class="col-sm-8"><input name="versionName" class="form-control" type="text" th:value="${content['version_name']}"></div></div>
+        <div class="form-group"><label class="col-sm-3 control-label">大小：</label><div class="col-sm-8"><input name="fileSizeText" class="form-control" type="text" th:value="${content['file_size_text']}"></div></div>
+        <div class="form-group"><label class="col-sm-3 control-label is-required">APK直链：</label><div class="col-sm-8"><input name="apkDownloadUrl" class="form-control" type="text" th:value="${content['apk_download_url']}"></div></div>
+        <div class="form-group"><label class="col-sm-3 control-label">来源站点：</label><div class="col-sm-8"><input name="sourceSite" class="form-control" type="text" th:value="${content['source_site']}"></div></div>
+        <div class="form-group"><label class="col-sm-3 control-label">来源链接：</label><div class="col-sm-8"><input name="sourceUrl" class="form-control" type="text" th:value="${content['source_url']}"></div></div>
+        <div class="form-group"><label class="col-sm-3 control-label">排序：</label><div class="col-sm-8"><input name="sortOrder" class="form-control" type="number" th:value="${content['sort_order']}"></div></div>
+        <div class="form-group"><label class="col-sm-3 control-label">状态：</label><div class="col-sm-8"><select name="publishStatus" class="form-control"><option value="draft" th:selected="${content['publish_status'] == 'draft'}">草稿</option><option value="published" th:selected="${content['publish_status'] == 'published'}">发布</option><option value="offline" th:selected="${content['publish_status'] == 'offline'}">下架</option></select></div></div>
+    </form>
+</div>
+<th:block th:include="include :: footer" />
+<script>
+    var prefix = ctx + "gk/appContent";
+    $("#form-app-content-edit").validate({ focusCleanup: true });
+    function submitHandler() {
+        if ($.validate.form()) {
+            $.operate.save(prefix + "/edit", $('#form-app-content-edit').serialize());
+        }
+    }
+</script>
+</body>
+</html>

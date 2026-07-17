@@ -1,0 +1,20 @@
+* text=auto eol=lf
+
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.ttf binary
+*.otf binary
+*.woff binary
+*.woff2 binary
+
+# Keep generated/vendor-heavy framework assets out of GitHub language statistics.
+01_backend_admin_h5/backend/RuoYi/ruoyi-admin/src/main/resources/static/ajax/** linguist-vendored
+01_backend_admin_h5/backend/RuoYi/tools/netdisk-fast-download/** linguist-vendored
+

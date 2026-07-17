@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.GkClientVersionMapper">
+    <resultMap type="com.ruoyi.system.domain.GkClientVersion" id="GkClientVersionResult">
+        <result property="clientVersionId" column="client_version_id"/>
+        <result property="channel" column="channel"/>
+        <result property="platform" column="platform"/>
+        <result property="versionName" column="version_name"/>
+        <result property="versionCode" column="version_code"/>
+        <result property="buildNo" column="build_no"/>
+        <result property="downloadUrl" column="download_url"/>
+        <result property="releaseNotes" column="release_notes"/>
+        <result property="displayName" column="display_name"/>
+        <result property="shortLabel" column="short_label"/>
+        <result property="iconUrl" column="icon_url"/>
+        <result property="heroImageUrl" column="hero_image_url"/>
+        <result property="introImageUrl" column="intro_image_url"/>
+        <result property="summaryText" column="summary_text"/>
+        <result property="ctaText" column="cta_text"/>
+        <result property="sortOrder" column="sort_order"/>
+        <result property="showInDownloadHub" column="show_in_download_hub"/>
+        <result property="forceUpdate" column="force_update"/>
+        <result property="minSupportedVersion" column="min_supported_version"/>
+        <result property="isCurrent" column="is_current"/>
+        <result property="status" column="status"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <sql id="selectClientVersionVo">
+        select client_version_id, channel, platform, version_name, version_code, build_no, download_url,
+               cast(release_notes as char) as release_notes, display_name, short_label, icon_url,
+               hero_image_url, intro_image_url, summary_text, cta_text, sort_order, show_in_download_hub,
+               force_update, min_supported_version, is_current, status, create_by, create_time, update_by,
+               update_time, remark
+        from gk_client_version
+    </sql>
+
+    <select id="selectClientVersionById" parameterType="Long" resultMap="GkClientVersionResult">
+        <include refid="selectClientVersionVo"/>
+        where client_version_id = #{clientVersionId}
+    </select>
+
+    <select id="selectClientVersionList" parameterType="com.ruoyi.system.domain.GkClientVersion" resultMap="GkClientVersionResult">
+        <include refid="selectClientVersionVo"/>
+        <where>
+            <if test="platform != null and platform != ''">
+                and platform = #{platform}
+            </if>
+            <if test="channel != null and channel != ''">
+                and channel = #{channel}
+            </if>
+            <if test="status != null and status != ''">
+                and status = #{status}
+            </if>
+        </where>
+        order by client_version_id desc
+    </select>
+
+    <insert id="insertClientVersion" parameterType="com.ruoyi.system.domain.GkClientVersion" useGeneratedKeys="true" keyProperty="clientVersionId">
+        insert into gk_client_version
+        (channel, platform, version_name, version_code, build_no, download_url, release_notes, display_name,
+         short_label, icon_url, hero_image_url, intro_image_url, summary_text, cta_text, sort_order,
+         show_in_download_hub, force_update, min_supported_version, is_current, status, create_by, create_time,
+         update_by, update_time, remark)
+        values
+        (#{channel}, #{platform}, #{versionName}, #{versionCode}, #{buildNo}, #{downloadUrl}, #{releaseNotes},
+         #{displayName}, #{shortLabel}, #{iconUrl}, #{heroImageUrl}, #{introImageUrl}, #{summaryText}, #{ctaText},
+         #{sortOrder}, #{showInDownloadHub}, #{forceUpdate}, #{minSupportedVersion}, #{isCurrent}, #{status},
+         #{createBy}, sysdate(), #{updateBy}, sysdate(), #{remark})
+    </insert>
+
+    <update id="updateClientVersion" parameterType="com.ruoyi.system.domain.GkClientVersion">
+        update gk_client_version
+        <set>
+            <if test="channel != null">channel = #{channel},</if>
+            <if test="platform != null">platform = #{platform},</if>
+            <if test="versionName != null">version_name = #{versionName},</if>
+            <if test="versionCode != null">version_code = #{versionCode},</if>
+            <if test="buildNo != null">build_no = #{buildNo},</if>
+            <if test="downloadUrl != null">download_url = #{downloadUrl},</if>
+            <if test="releaseNotes != null">release_notes = #{releaseNotes},</if>
+            <if test="displayName != null">display_name = #{displayName},</if>
+            <if test="shortLabel != null">short_label = #{shortLabel},</if>
+            <if test="iconUrl != null">icon_url = #{iconUrl},</if>
+            <if test="heroImageUrl != null">hero_image_url = #{heroImageUrl},</if>
+            <if test="introImageUrl != null">intro_image_url = #{introImageUrl},</if>
+            <if test="summaryText != null">summary_text = #{summaryText},</if>
+            <if test="ctaText != null">cta_text = #{ctaText},</if>
+            <if test="sortOrder != null">sort_order = #{sortOrder},</if>
+            <if test="showInDownloadHub != null">show_in_download_hub = #{showInDownloadHub},</if>
+            <if test="forceUpdate != null">force_update = #{forceUpdate},</if>
+            <if test="minSupportedVersion != null">min_supported_version = #{minSupportedVersion},</if>
+            <if test="isCurrent != null">is_current = #{isCurrent},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            update_time = sysdate(),
+            remark = #{remark}
+        </set>
+        where client_version_id = #{clientVersionId}
+    </update>
+
+    <delete id="deleteClientVersionByIds" parameterType="String">
+        delete from gk_client_version where client_version_id in
+        <foreach collection="array" item="clientVersionId" open="(" separator="," close=")">
+            #{clientVersionId}
+        </foreach>
+    </delete>
+</mapper>

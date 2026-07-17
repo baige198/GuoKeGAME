@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org" xmlns:shiro="http://www.pollix.at/thymeleaf/shiro">
+<head>
+    <th:block th:include="include :: header('APP分类管理')" />
+</head>
+<body class="gray-bg">
+<div class="container-div">
+    <div class="row">
+        <div class="col-sm-12 search-collapse">
+            <form id="app-category-form">
+                <div class="select-list">
+                    <ul>
+                        <li>分类名称：<input type="text" name="categoryName"/></li>
+                        <li>类型：
+                            <select name="contentType">
+                                <option value="">全部</option>
+                                <option value="mobile_game">手机游戏</option>
+                                <option value="mobile_app">手机软件</option>
+                            </select>
+                        </li>
+                        <li>状态：
+                            <select name="status">
+                                <option value="">全部</option>
+                                <option value="0">启用</option>
+                                <option value="1">停用</option>
+                            </select>
+                        </li>
+                        <li>
+                            <a class="btn btn-primary btn-rounded btn-sm" onclick="$.table.search()"><i class="fa fa-search"></i>&nbsp;搜索</a>
+                            <a class="btn btn-warning btn-rounded btn-sm" onclick="$.form.reset()"><i class="fa fa-refresh"></i>&nbsp;重置</a>
+                        </li>
+                    </ul>
+                </div>
+            </form>
+        </div>
+        <div class="btn-group-sm" id="toolbar" role="group">
+            <a class="btn btn-success" onclick="$.operate.add()" shiro:hasPermission="gk:appCategory:add"><i class="fa fa-plus"></i> 新增</a>
+            <a class="btn btn-primary single disabled" onclick="$.operate.edit()" shiro:hasPermission="gk:appCategory:edit"><i class="fa fa-edit"></i> 修改</a>
+            <a class="btn btn-danger multiple disabled" onclick="$.operate.removeAll()" shiro:hasPermission="gk:appCategory:remove"><i class="fa fa-remove"></i> 删除</a>
+        </div>
+        <div class="col-sm-12 select-table table-striped">
+            <table id="bootstrap-table"></table>
+        </div>
+    </div>
+</div>
+<th:block th:include="include :: footer" />
+<script th:inline="javascript">
+    var editFlag = [[${@permission.hasPermi('gk:appCategory:edit')}]];
+    var removeFlag = [[${@permission.hasPermi('gk:appCategory:remove')}]];
+    var prefix = ctx + "gk/appCategory";
+    $(function() {
+        $.table.init({
+            url: prefix + "/list",
+            createUrl: prefix + "/add",
+            updateUrl: prefix + "/edit/{id}",
+            removeUrl: prefix + "/remove",
+            modalName: "APP分类",
+            uniqueId: "category_id",
+            columns: [{
+                checkbox: true
+            }, {
+                field: "category_id",
+                title: "ID"
+            }, {
+                field: "category_name",
+                title: "分类名称"
+            }, {
+                field: "content_type",
+                title: "类型",
+                formatter: function(value) { return value === "mobile_app" ? "手机软件" : "手机游戏"; }
+            }, {
+                field: "sort_order",
+                title: "排序"
+            }, {
+                field: "status",
+                title: "状态",
+                formatter: function(value) { return value === "0" ? "启用" : "停用"; }
+            }, {
+                title: "操作",
+                align: "center",
+                formatter: function(value, row) {
+                    var actions = [];
+                    actions.push('<a class="btn btn-success btn-xs ' + editFlag + '" href="javascript:void(0)" onclick="$.operate.edit(\'' + row.category_id + '\')"><i class="fa fa-edit"></i>编辑</a> ');
+                    actions.push('<a class="btn btn-danger btn-xs ' + removeFlag + '" href="javascript:void(0)" onclick="$.operate.remove(\'' + row.category_id + '\')"><i class="fa fa-remove"></i>删除</a>');
+                    return actions.join("");
+                }
+            }]
+        });
+    });
+</script>
+</body>
+</html>

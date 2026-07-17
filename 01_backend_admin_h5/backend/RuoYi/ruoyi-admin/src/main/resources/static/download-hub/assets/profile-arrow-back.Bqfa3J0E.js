@@ -1,0 +1,1 @@
+const l="data:image/svg+xml,%3csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%20fill='%236B7280'%3e%3cpath%20d='m14%2018l-6-6l6-6l1.4%201.4L10.8%2012l4.6%204.6z'/%3e%3c/svg%3e";export{l as b};

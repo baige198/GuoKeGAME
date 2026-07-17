@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.GkCategoryMapper">
+    <resultMap type="com.ruoyi.system.domain.GkCategory" id="GkCategoryResult">
+        <result property="categoryId" column="category_id"/>
+        <result property="parentId" column="parent_id"/>
+        <result property="categoryName" column="category_name"/>
+        <result property="aliasName" column="alias_name"/>
+        <result property="slug" column="slug"/>
+        <result property="coverUrl" column="cover_url"/>
+        <result property="iconUrl" column="icon_url"/>
+        <result property="sortOrder" column="sort_order"/>
+        <result property="showInHome" column="show_in_home"/>
+        <result property="showInSearch" column="show_in_search"/>
+        <result property="status" column="status"/>
+        <result property="description" column="description"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <sql id="selectCategoryVo">
+        select category_id, parent_id, category_name, alias_name, slug, cover_url, icon_url, sort_order,
+               show_in_home, show_in_search, status, description, create_by, create_time, update_by, update_time, remark
+        from gk_category
+    </sql>
+
+    <select id="selectCategoryById" parameterType="Long" resultMap="GkCategoryResult">
+        <include refid="selectCategoryVo"/>
+        where category_id = #{categoryId}
+    </select>
+
+    <select id="selectCategoryByExactName" parameterType="String" resultMap="GkCategoryResult">
+        <include refid="selectCategoryVo"/>
+        where category_name = #{categoryName}
+        limit 1
+    </select>
+
+    <select id="selectCategoryBySlug" parameterType="String" resultMap="GkCategoryResult">
+        <include refid="selectCategoryVo"/>
+        where slug = #{slug}
+        limit 1
+    </select>
+
+    <select id="selectCategoryList" parameterType="com.ruoyi.system.domain.GkCategory" resultMap="GkCategoryResult">
+        <include refid="selectCategoryVo"/>
+        <where>
+            <if test="categoryName != null and categoryName != ''">
+                and category_name like concat('%', #{categoryName}, '%')
+            </if>
+            <if test="status != null and status != ''">
+                and status = #{status}
+            </if>
+            <if test="showInHome != null and showInHome != ''">
+                and show_in_home = #{showInHome}
+            </if>
+            <if test="showInSearch != null and showInSearch != ''">
+                and show_in_search = #{showInSearch}
+            </if>
+        </where>
+        order by sort_order asc, category_id desc
+    </select>
+
+    <insert id="insertCategory" parameterType="com.ruoyi.system.domain.GkCategory" useGeneratedKeys="true" keyProperty="categoryId">
+        insert into gk_category
+        (parent_id, category_name, alias_name, slug, cover_url, icon_url, sort_order, show_in_home, show_in_search,
+         status, description, create_by, create_time, update_by, update_time, remark)
+        values
+        (#{parentId}, #{categoryName}, #{aliasName}, #{slug}, #{coverUrl}, #{iconUrl}, #{sortOrder}, #{showInHome}, #{showInSearch},
+         #{status}, #{description}, #{createBy}, sysdate(), #{updateBy}, sysdate(), #{remark})
+    </insert>
+
+    <update id="updateCategory" parameterType="com.ruoyi.system.domain.GkCategory">
+        update gk_category
+        <set>
+            <if test="parentId != null">parent_id = #{parentId},</if>
+            <if test="categoryName != null">category_name = #{categoryName},</if>
+            <if test="aliasName != null">alias_name = #{aliasName},</if>
+            <if test="slug != null">slug = #{slug},</if>
+            <if test="coverUrl != null">cover_url = #{coverUrl},</if>
+            <if test="iconUrl != null">icon_url = #{iconUrl},</if>
+            <if test="sortOrder != null">sort_order = #{sortOrder},</if>
+            <if test="showInHome != null">show_in_home = #{showInHome},</if>
+            <if test="showInSearch != null">show_in_search = #{showInSearch},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            update_time = sysdate(),
+            remark = #{remark}
+        </set>
+        where category_id = #{categoryId}
+    </update>
+
+    <delete id="deleteCategoryByIds" parameterType="String">
+        delete from gk_category where category_id in
+        <foreach collection="array" item="categoryId" open="(" separator="," close=")">
+            #{categoryId}
+        </foreach>
+    </delete>
+</mapper>

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:include="include :: header('&#x7F16;&#x8F91;&#x8FDC;&#x7A0B;&#x516C;&#x544A;')" />
+    <th:block th:include="include :: datetimepicker-css" />
+    <th:block th:include="include :: bootstrap-fileinput-css" />
+    <style>
+        .remote-form-tip {
+            color: #8a97a6;
+            margin-top: 6px;
+            line-height: 1.7;
+        }
+        .remote-preview-panel {
+            margin-top: 12px;
+            padding: 12px;
+            border: 1px solid #e7eaec;
+            border-radius: 8px;
+            background: #fafcff;
+        }
+        .remote-preview-title {
+            margin-bottom: 8px;
+            font-size: 12px;
+            color: #7f8c98;
+        }
+        .remote-preview-box {
+            width: 100%;
+            max-width: 360px;
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            overflow: hidden;
+            background: linear-gradient(160deg, #edf7f6, #f9fcfc);
+        }
+        .remote-preview-box img {
+            width: 100%;
+            display: none;
+        }
+        .remote-preview-empty {
+            padding: 24px 18px;
+            text-align: center;
+            color: #93a1af;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+    </style>
+</head>
+<body class="white-bg">
+<div class="wrapper wrapper-content animated fadeInRight ibox-content">
+    <form class="form-horizontal m" id="form-remote-notice-edit" th:object="${notice}">
+        <input name="remoteNoticeId" th:field="*{remoteNoticeId}" type="hidden">
+        <input name="imageSourceType" th:field="*{imageSourceType}" type="hidden">
+        <div class="form-group">
+            <label class="col-sm-3 control-label is-required">&#x6807;&#x9898;&#xFF1A;</label>
+            <div class="col-sm-8"><input name="noticeTitle" th:field="*{noticeTitle}" class="form-control" type="text" required maxlength="64"></div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x6458;&#x8981;&#xFF1A;</label>
+            <div class="col-sm-8"><textarea name="noticeSummary" class="form-control" rows="4" th:field="*{noticeSummary}"></textarea></div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x56FE;&#x7247;&#x5730;&#x5740;&#xFF1A;</label>
+            <div class="col-sm-8">
+                <input id="remoteNoticeImageUrl" name="imageUrl" th:field="*{imageUrl}" class="form-control" type="text">
+                <div class="remote-preview-panel">
+                    <div class="remote-preview-title">&#x516C;&#x544A;&#x914D;&#x56FE;&#x9884;&#x89C8;</div>
+                    <div class="remote-preview-box">
+                        <img id="remoteNoticePreviewImage" alt="preview">
+                        <div id="remoteNoticePreviewEmpty" class="remote-preview-empty">&#x6682;&#x65E0;&#x53EF;&#x9884;&#x89C8;&#x7684;&#x516C;&#x544A;&#x56FE;&#x7247;</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x672C;&#x5730;&#x4E0A;&#x4F20;&#xFF1A;</label>
+            <div class="col-sm-8">
+                <div class="file-loading">
+                    <input id="remoteNoticeUpload" name="file" type="file">
+                </div>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x6309;&#x94AE;&#x6587;&#x6848;&#xFF1A;</label>
+            <div class="col-sm-8"><input name="buttonText" th:field="*{buttonText}" class="form-control" type="text"></div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x8DF3;&#x8F6C;&#x94FE;&#x63A5;&#xFF1A;</label>
+            <div class="col-sm-8"><input name="targetUrl" th:field="*{targetUrl}" class="form-control" type="text" placeholder="https://example.com/notice"></div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x6BCF;&#x65E5;&#x5F39;&#x51FA;&#x9891;&#x6B21;&#xFF1A;</label>
+            <div class="col-sm-8">
+                <select name="frequencyMode" class="form-control" th:field="*{frequencyMode}">
+                    <option value="once">&#x6BCF;&#x5929; 1 &#x6B21;</option>
+                    <option value="thrice">&#x6BCF;&#x5929; 3 &#x6B21;</option>
+                    <option value="always">&#x6BCF;&#x6B21;&#x8FDB;&#x5165;&#x5E94;&#x7528;&#x5F39;&#x51FA;</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x5F00;&#x59CB;&#x65F6;&#x95F4;&#xFF1A;</label>
+            <div class="col-sm-8"><input name="activeFrom" th:value="${notice.activeFrom == null ? '' : #dates.format(notice.activeFrom, 'yyyy-MM-dd HH:mm:ss')}" class="form-control" type="text" placeholder="YYYY-MM-DD HH:mm:ss"></div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x7ED3;&#x675F;&#x65F6;&#x95F4;&#xFF1A;</label>
+            <div class="col-sm-8"><input name="activeTo" th:value="${notice.activeTo == null ? '' : #dates.format(notice.activeTo, 'yyyy-MM-dd HH:mm:ss')}" class="form-control" type="text" placeholder="YYYY-MM-DD HH:mm:ss"></div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x6392;&#x5E8F;&#xFF1A;</label>
+            <div class="col-sm-8"><input name="sortOrder" th:field="*{sortOrder}" class="form-control" type="number"></div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x72B6;&#x6001;&#xFF1A;</label>
+            <div class="col-sm-8">
+                <select name="status" class="form-control" th:field="*{status}">
+                    <option value="0">&#x542F;&#x7528;</option>
+                    <option value="1">&#x505C;&#x7528;</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x5907;&#x6CE8;&#xFF1A;</label>
+            <div class="col-sm-8"><textarea name="remark" class="form-control" rows="3" th:field="*{remark}"></textarea></div>
+        </div>
+    </form>
+</div>
+<th:block th:include="include :: footer" />
+<th:block th:include="include :: datetimepicker-js" />
+<th:block th:include="include :: bootstrap-fileinput-js" />
+<script>
+    var prefix = ctx + "gk/remoteNotice";
+    $("#form-remote-notice-edit").validate({ focusCleanup: true });
+
+    $("input[name='activeFrom'], input[name='activeTo']").datetimepicker({
+        format: "yyyy-mm-dd hh:ii:ss",
+        autoclose: true,
+        minView: 0,
+        todayBtn: true
+    });
+
+    function refreshNoticePreview(url) {
+        var previewImage = $("#remoteNoticePreviewImage");
+        var previewEmpty = $("#remoteNoticePreviewEmpty");
+        if (!url) {
+            previewImage.hide().attr("src", "");
+            previewEmpty.show();
+            return;
+        }
+        previewImage.off("load error");
+        previewImage.on("load", function() {
+            previewEmpty.hide();
+            previewImage.show();
+        }).on("error", function() {
+            previewImage.hide();
+            previewEmpty.html("&#x516C;&#x544A;&#x56FE;&#x7247;&#x6682;&#x65F6;&#x65E0;&#x6CD5;&#x9884;&#x89C8;").show();
+        }).attr("src", url);
+    }
+
+    $("#remoteNoticeImageUrl").on("input change", function() {
+        refreshNoticePreview($(this).val());
+    });
+
+    $("#remoteNoticeUpload").fileinput({
+        uploadUrl: ctx + "common/upload",
+        maxFileCount: 1,
+        autoReplace: true
+    }).on("fileuploaded", function(event, data) {
+        var rsp = data.response || {};
+        if (rsp.url) {
+            $("input[name='imageUrl']").val(rsp.url);
+            $("input[name='imageSourceType']").val("local");
+            refreshNoticePreview(rsp.url);
+        }
+    });
+
+    $(function() {
+        refreshNoticePreview($("#remoteNoticeImageUrl").val());
+    });
+
+    function submitHandler() {
+        if ($.validate.form()) {
+            $.operate.save(prefix + "/edit", $("#form-remote-notice-edit").serialize());
+        }
+    }
+</script>
+</body>
+</html>

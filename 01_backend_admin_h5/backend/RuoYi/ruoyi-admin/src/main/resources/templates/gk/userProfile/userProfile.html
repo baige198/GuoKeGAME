@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org" xmlns:shiro="http://www.pollix.at/thymeleaf/shiro">
+<head>
+    <th:block th:include="include :: header('&#x7528;&#x6237;&#x7BA1;&#x7406;')" />
+</head>
+<body class="gray-bg">
+<div class="container-div">
+    <div class="row">
+        <div class="col-sm-12 search-collapse">
+            <form id="user-profile-form">
+                <div class="select-list">
+                    <ul>
+                        <li>&#x7528;&#x6237; ID&#xFF1A;<input type="text" name="userId"/></li>
+                        <li>&#x7528;&#x6237;&#x540D;&#xFF1A;<input type="text" name="username"/></li>
+                        <li>&#x6635;&#x79F0;&#xFF1A;<input type="text" name="nickname"/></li>
+                        <li>
+                            &#x72B6;&#x6001;&#xFF1A;
+                            <select name="status">
+                                <option value="">&#x5168;&#x90E8;</option>
+                                <option value="0">&#x6B63;&#x5E38;</option>
+                                <option value="1">&#x505C;&#x7528;</option>
+                            </select>
+                        </li>
+                        <li>
+                            <a class="btn btn-primary btn-rounded btn-sm" onclick="$.table.search()"><i class="fa fa-search"></i>&nbsp;&#x641C;&#x7D22;</a>
+                            <a class="btn btn-warning btn-rounded btn-sm" onclick="$.form.reset()"><i class="fa fa-refresh"></i>&nbsp;&#x91CD;&#x7F6E;</a>
+                        </li>
+                    </ul>
+                </div>
+            </form>
+        </div>
+        <div class="btn-group-sm" id="toolbar" role="group">
+            <a class="btn btn-success" onclick="$.operate.add()" shiro:hasPermission="gk:userProfile:add"><i class="fa fa-plus"></i> &#x65B0;&#x589E;&#x7528;&#x6237;</a>
+            <a class="btn btn-primary single disabled" onclick="$.operate.edit()" shiro:hasPermission="gk:userProfile:edit"><i class="fa fa-edit"></i> &#x4FEE;&#x6539;</a>
+            <a class="btn btn-danger multiple disabled" onclick="$.operate.removeAll()" shiro:hasPermission="gk:userProfile:remove"><i class="fa fa-remove"></i> &#x5220;&#x9664;</a>
+        </div>
+        <div class="col-sm-12 select-table table-striped">
+            <table id="bootstrap-table"></table>
+        </div>
+    </div>
+</div>
+<th:block th:include="include :: footer" />
+<script th:inline="javascript">
+    var editFlag = [[${@permission.hasPermi('gk:userProfile:edit')}]];
+    var removeFlag = [[${@permission.hasPermi('gk:userProfile:remove')}]];
+    var prefix = ctx + "gk/userProfile";
+
+    $(function() {
+        var options = {
+            url: prefix + "/list",
+            createUrl: prefix + "/add",
+            updateUrl: prefix + "/edit/{id}",
+            removeUrl: prefix + "/remove",
+            modalName: "\u7528\u6237\u8d44\u6599",
+            columns: [{
+                checkbox: true
+            }, {
+                field: "profileId",
+                title: "\u8d44\u6599 ID"
+            }, {
+                field: "userId",
+                title: "\u7528\u6237 ID"
+            }, {
+                field: "username",
+                title: "\u7528\u6237\u540d"
+            }, {
+                field: "nickname",
+                title: "\u6635\u79f0"
+            }, {
+                field: "email",
+                title: "\u90ae\u7bb1"
+            }, {
+                field: "mobile",
+                title: "\u624b\u673a\u53f7"
+            }, {
+                field: "favoritesCount",
+                title: "\u6536\u85cf\u6570"
+            }, {
+                field: "libraryCount",
+                title: "\u6e38\u620f\u5e93"
+            }, {
+                field: "status",
+                title: "\u72b6\u6001",
+                formatter: function(value) { return value === "0" ? "\u6b63\u5e38" : "\u505c\u7528"; }
+            }, {
+                title: "\u64cd\u4f5c",
+                align: "center",
+                formatter: function(value, row) {
+                    var actions = [];
+                    actions.push('<a class="btn btn-success btn-xs ' + editFlag + '" href="javascript:void(0)" onclick="$.operate.edit(\'' + row.profileId + '\')"><i class="fa fa-edit"></i>\u7f16\u8f91</a> ');
+                    actions.push('<a class="btn btn-danger btn-xs ' + removeFlag + '" href="javascript:void(0)" onclick="$.operate.remove(\'' + row.profileId + '\')"><i class="fa fa-remove"></i>\u5220\u9664</a>');
+                    return actions.join("");
+                }
+            }]
+        };
+        $.table.init(options);
+    });
+</script>
+</body>
+</html>

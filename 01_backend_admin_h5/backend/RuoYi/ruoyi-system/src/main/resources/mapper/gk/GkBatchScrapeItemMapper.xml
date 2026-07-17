@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.GkBatchScrapeItemMapper">
+    <resultMap id="GkBatchScrapeItemResult" type="com.ruoyi.system.domain.GkBatchScrapeItem">
+        <result property="itemId" column="item_id"/>
+        <result property="jobId" column="job_id"/>
+        <result property="detailUrl" column="detail_url"/>
+        <result property="itemTitle" column="item_title"/>
+        <result property="sortOrder" column="sort_order"/>
+        <result property="itemStatus" column="item_status"/>
+        <result property="createdGameId" column="created_game_id"/>
+        <result property="errorMessage" column="error_message"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <insert id="insertBatchScrapeItem" parameterType="com.ruoyi.system.domain.GkBatchScrapeItem" useGeneratedKeys="true" keyProperty="itemId">
+        insert into gk_batch_scrape_item
+        (job_id, detail_url, item_title, sort_order, item_status, created_game_id, error_message, create_by, update_by)
+        values
+        (#{jobId}, #{detailUrl}, #{itemTitle}, #{sortOrder}, #{itemStatus}, #{createdGameId}, #{errorMessage}, #{createBy}, #{updateBy})
+    </insert>
+
+    <insert id="batchInsertBatchScrapeItem" parameterType="java.util.List">
+        insert into gk_batch_scrape_item
+        (job_id, detail_url, item_title, sort_order, item_status, created_game_id, error_message, create_by, update_by)
+        values
+        <foreach collection="list" item="item" separator=",">
+            (#{item.jobId}, #{item.detailUrl}, #{item.itemTitle}, #{item.sortOrder}, #{item.itemStatus}, #{item.createdGameId}, #{item.errorMessage}, #{item.createBy}, #{item.updateBy})
+        </foreach>
+    </insert>
+
+    <select id="selectBatchScrapeItemsByJobId" parameterType="Long" resultMap="GkBatchScrapeItemResult">
+        select item_id, job_id, detail_url, item_title, sort_order, item_status, created_game_id, error_message,
+               create_by, create_time, update_by, update_time
+        from gk_batch_scrape_item
+        where job_id = #{jobId}
+        order by sort_order asc, item_id asc
+    </select>
+
+    <update id="updateBatchScrapeItem" parameterType="com.ruoyi.system.domain.GkBatchScrapeItem">
+        update gk_batch_scrape_item
+        <set>
+            <if test="jobId != null">job_id = #{jobId},</if>
+            <if test="detailUrl != null">detail_url = #{detailUrl},</if>
+            <if test="itemTitle != null">item_title = #{itemTitle},</if>
+            <if test="sortOrder != null">sort_order = #{sortOrder},</if>
+            <if test="itemStatus != null">item_status = #{itemStatus},</if>
+            <if test="createdGameId != null">created_game_id = #{createdGameId},</if>
+            error_message = #{errorMessage},
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </set>
+        where item_id = #{itemId}
+    </update>
+
+    <update id="updateBatchScrapeItemStatus">
+        update gk_batch_scrape_item
+        set item_status = #{itemStatus},
+            created_game_id = #{createdGameId},
+            error_message = #{errorMessage},
+            update_by = #{updateBy},
+            update_time = sysdate()
+        where item_id = #{itemId}
+    </update>
+
+    <update id="updateBatchScrapeItemStatusIfRunning">
+        update gk_batch_scrape_item
+        set item_status = #{itemStatus},
+            created_game_id = #{createdGameId},
+            error_message = #{errorMessage},
+            update_by = #{updateBy},
+            update_time = sysdate()
+        where item_id = #{itemId}
+          and item_status = 'running'
+    </update>
+
+    <update id="claimBatchScrapeItem">
+        update gk_batch_scrape_item
+        set item_status = 'running',
+            update_by = #{updateBy},
+            update_time = sysdate(),
+            error_message = null
+        where item_id = #{itemId}
+          and item_status in ('pending', 'failed')
+    </update>
+
+    <update id="cancelActiveItemsByJobId">
+        update gk_batch_scrape_item
+        set item_status = 'cancelled',
+            update_by = #{updateBy},
+            update_time = sysdate(),
+            error_message = #{errorMessage}
+        where job_id = #{jobId}
+          and item_status in ('pending', 'failed', 'running')
+    </update>
+</mapper>

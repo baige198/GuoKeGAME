@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org" xmlns:shiro="http://www.pollix.at/thymeleaf/shiro">
+<head>
+    <th:block th:include="include :: header('&#x6E38;&#x620F;&#x7BA1;&#x7406;')" />
+</head>
+<body class="gray-bg">
+<div class="container-div">
+    <div class="row">
+        <div class="col-sm-12 search-collapse">
+            <form id="game-form">
+                <div class="select-list">
+                    <ul>
+                        <li>&#x6E38;&#x620F;&#x540D;&#x79F0;&#xFF1A;<input type="text" name="gameName"/></li>
+                        <li>
+                            &#x5206;&#x7C7B;&#xFF1A;
+                            <select name="primaryCategoryId">
+                                <option value="">&#x5168;&#x90E8;</option>
+                                <option th:each="item : ${categories}" th:value="${item.categoryId}" th:text="${item.categoryName}"></option>
+                            </select>
+                        </li>
+                        <li>
+                            &#x53D1;&#x5E03;&#x72B6;&#x6001;&#xFF1A;
+                            <select name="publishStatus">
+                                <option value="">&#x5168;&#x90E8;</option>
+                                <option value="draft">&#x8349;&#x7A3F;</option>
+                                <option value="pending">&#x5F85;&#x53D1;&#x5E03;</option>
+                                <option value="published">&#x5DF2;&#x4E0A;&#x67B6;</option>
+                                <option value="offline">&#x5DF2;&#x4E0B;&#x67B6;</option>
+                            </select>
+                        </li>
+                        <li>
+                            &#x8865;&#x5168;&#x72B6;&#x6001;&#xFF1A;
+                            <select name="autoFillStatus">
+                                <option value="">&#x5168;&#x90E8;</option>
+                                <option value="draft">&#x8349;&#x7A3F;</option>
+                                <option value="pending">&#x5F85;&#x8865;&#x5168;</option>
+                                <option value="scraped">&#x5DF2;&#x91C7;&#x96C6;</option>
+                                <option value="pending_confirm">&#x5F85;&#x786E;&#x8BA4;</option>
+                                <option value="confirmed">&#x5DF2;&#x786E;&#x8BA4;</option>
+                                <option value="failed">&#x5931;&#x8D25;</option>
+                            </select>
+                        </li>
+                        <li>
+                            <a class="btn btn-primary btn-rounded btn-sm" onclick="$.table.search()"><i class="fa fa-search"></i>&nbsp;&#x641C;&#x7D22;</a>
+                            <a class="btn btn-warning btn-rounded btn-sm" onclick="$.form.reset()"><i class="fa fa-refresh"></i>&nbsp;&#x91CD;&#x7F6E;</a>
+                        </li>
+                    </ul>
+                </div>
+            </form>
+        </div>
+        <div class="btn-group-sm" id="toolbar" role="group">
+            <a class="btn btn-success" onclick="$.operate.add()" shiro:hasPermission="gk:game:add"><i class="fa fa-plus"></i> &#x65B0;&#x589E;&#x6E38;&#x620F;</a>
+            <a class="btn btn-primary single disabled" onclick="$.operate.edit()" shiro:hasPermission="gk:game:edit"><i class="fa fa-edit"></i> &#x4FEE;&#x6539;</a>
+            <a class="btn btn-warning multiple disabled" onclick="confirmFillBatch()" shiro:hasPermission="gk:game:edit"><i class="fa fa-check"></i> &#x4E00;&#x952E;&#x4EBA;&#x5DE5;&#x786E;&#x8BA4;</a>
+            <a class="btn btn-info multiple disabled" onclick="publishGameBatch()" shiro:hasPermission="gk:game:edit"><i class="fa fa-arrow-up"></i> &#x4E00;&#x952E;&#x4E0A;&#x67B6;</a>
+            <a class="btn btn-danger multiple disabled" onclick="$.operate.removeAll()" shiro:hasPermission="gk:game:remove"><i class="fa fa-remove"></i> &#x5220;&#x9664;</a>
+        </div>
+        <div class="col-sm-12 select-table table-striped">
+            <table id="bootstrap-table"></table>
+        </div>
+    </div>
+</div>
+<th:block th:include="include :: footer" />
+<script th:inline="javascript">
+    var editFlag = [[${@permission.hasPermi('gk:game:edit')}]];
+    var removeFlag = [[${@permission.hasPermi('gk:game:remove')}]];
+    var prefix = ctx + "gk/game";
+
+    function formatSourceType(value) {
+        if (value === "site_scrape") return "\u91c7\u96c6\u7f51\u7ad9\u65b0\u589e";
+        if (value === "manual_autofill") return "\u540d\u79f0+\u94fe\u63a5\u8865\u5168";
+        return value || "-";
+    }
+
+    function formatAutoFillStatus(value) {
+        var map = {
+            "draft": "\u8349\u7a3f",
+            "pending": "\u5f85\u8865\u5168",
+            "scraped": "\u5df2\u91c7\u96c6",
+            "pending_confirm": "\u5f85\u786e\u8ba4",
+            "confirmed": "\u5df2\u786e\u8ba4",
+            "failed": "\u5931\u8d25"
+        };
+        return map[value] || value || "-";
+    }
+
+    function formatPublishStatus(value) {
+        var map = {
+            "draft": "\u8349\u7a3f",
+            "pending": "\u5f85\u53d1\u5e03",
+            "published": "\u5df2\u4e0a\u67b6",
+            "offline": "\u5df2\u4e0b\u67b6"
+        };
+        return map[value] || value || "-";
+    }
+
+    function formatRecommendStatus(value) {
+        return value === "0" ? "\u63a8\u8350\u4e2d" : "\u672a\u63a8\u8350";
+    }
+
+    function openFillRecord(gameId) {
+        $.modal.open("\u8865\u5168\u8bb0\u5f55", prefix + "/fill/" + gameId, 980, 720);
+    }
+
+    function openPreview(gameId) {
+        $.modal.open("\u524d\u7aef\u9884\u89c8", prefix + "/preview/" + gameId, 1100, 760);
+    }
+
+    function getSelectedGameIds() {
+        var rows = $("#bootstrap-table").bootstrapTable("getSelections") || [];
+        var ids = [];
+        $.each(rows, function(index, row) {
+            if (row && row.gameId) ids.push(row.gameId);
+        });
+        return ids;
+    }
+
+    function confirmFill(gameId) {
+        $.modal.confirm("\u786e\u8ba4\u8be5\u6e38\u620f\u7684\u8865\u5168\u7ed3\u679c\u5417\uff1f", function() {
+            $.ajax({
+                url: prefix + "/fill/confirm/" + gameId,
+                type: "post",
+                dataType: "json",
+                success: function(result) {
+                    if (result.code === 0) {
+                        $.modal.msgSuccess(result.msg || "\u5df2\u786e\u8ba4");
+                        $.table.refresh();
+                        return;
+                    }
+                    $.modal.alertError(result.msg || "\u786e\u8ba4\u5931\u8d25");
+                }
+            });
+        });
+    }
+
+    function confirmFillBatch() {
+        var ids = getSelectedGameIds();
+        if (ids.length === 0) {
+            $.modal.alertWarning("\u8bf7\u5148\u52fe\u9009\u9700\u8981\u4eba\u5de5\u786e\u8ba4\u7684\u6e38\u620f");
+            return;
+        }
+        $.modal.confirm("\u786e\u5b9a\u5bf9\u9009\u4e2d\u7684 " + ids.length + " \u4e2a\u6e38\u620f\u6267\u884c\u4eba\u5de5\u786e\u8ba4\u5417\uff1f", function() {
+            $.ajax({
+                url: prefix + "/fill/confirmBatch",
+                type: "post",
+                dataType: "json",
+                data: { ids: ids.join(",") },
+                success: function(result) {
+                    if (result.code === 0) {
+                        $.modal.msgSuccess(result.msg || "\u6279\u91cf\u4eba\u5de5\u786e\u8ba4\u5b8c\u6210");
+                        $.table.refresh();
+                        return;
+                    }
+                    $.modal.alertError(result.msg || "\u6279\u91cf\u4eba\u5de5\u786e\u8ba4\u5931\u8d25");
+                }
+            });
+        });
+    }
+
+    function requeueFill(gameId) {
+        $.modal.confirm("\u786e\u5b9a\u91cd\u65b0\u53d1\u8d77\u8865\u5168\u5417\uff1f", function() {
+            $.ajax({
+                url: prefix + "/fill/requeue/" + gameId,
+                type: "post",
+                dataType: "json",
+                success: function(result) {
+                    if (result.code === 0) {
+                        $.modal.msgSuccess(result.msg || "\u5df2\u91cd\u65b0\u8865\u5168");
+                        $.table.refresh();
+                        return;
+                    }
+                    $.modal.alertError(result.msg || "\u91cd\u65b0\u8865\u5168\u5931\u8d25");
+                }
+            });
+        });
+    }
+
+    function publishGame(gameId) {
+        $.modal.confirm("\u786e\u5b9a\u4e0a\u67b6\u8fd9\u6b3e\u6e38\u620f\u5417\uff1f", function() {
+            $.operate.post(prefix + "/publish/" + gameId);
+        });
+    }
+
+    function publishGameBatch() {
+        var ids = getSelectedGameIds();
+        if (ids.length === 0) {
+            $.modal.alertWarning("\u8bf7\u5148\u52fe\u9009\u9700\u8981\u4e0a\u67b6\u7684\u6e38\u620f");
+            return;
+        }
+        $.modal.confirm("\u786e\u5b9a\u5c06\u9009\u4e2d\u7684 " + ids.length + " \u4e2a\u6e38\u620f\u4e00\u952e\u4e0a\u67b6\u5417\uff1f", function() {
+            $.ajax({
+                url: prefix + "/publishBatch",
+                type: "post",
+                dataType: "json",
+                data: { ids: ids.join(",") },
+                success: function(result) {
+                    if (result.code === 0) {
+                        $.modal.msgSuccess(result.msg || "\u6279\u91cf\u4e0a\u67b6\u5b8c\u6210");
+                        $.table.refresh();
+                        return;
+                    }
+                    $.modal.alertError(result.msg || "\u6279\u91cf\u4e0a\u67b6\u5931\u8d25");
+                }
+            });
+        });
+    }
+
+    function offlineGame(gameId) {
+        $.modal.confirm("\u786e\u5b9a\u4e0b\u67b6\u8fd9\u6b3e\u6e38\u620f\u5417\uff1f", function() {
+            $.operate.post(prefix + "/offline/" + gameId);
+        });
+    }
+
+    function toggleRecommend(gameId, recommendStatus) {
+        $.operate.post(prefix + "/recommend/" + gameId + "/" + recommendStatus);
+    }
+
+    $(function() {
+        var options = {
+            url: prefix + "/list",
+            createUrl: prefix + "/add",
+            updateUrl: prefix + "/edit/{id}",
+            removeUrl: prefix + "/remove",
+            uniqueId: "gameId",
+            modalName: "\u6e38\u620f",
+            columns: [{
+                checkbox: true
+            }, {
+                title: "\u5e8f\u53f7",
+                formatter: function(value, row, index) {
+                    var tableOptions = $("#bootstrap-table").bootstrapTable("getOptions") || {};
+                    var pageSize = Number(tableOptions.pageSize || 10);
+                    var pageNumber = Number(tableOptions.pageNumber || 1);
+                    return ((pageNumber - 1) * pageSize) + index + 1;
+                }
+            }, {
+                field: "gameName",
+                title: "\u6e38\u620f\u540d\u79f0"
+            }, {
+                field: "categoryName",
+                title: "\u5206\u7c7b"
+            }, {
+                field: "gameTypeText",
+                title: "\u6e38\u620f\u7c7b\u578b"
+            }, {
+                field: "scoreValue",
+                title: "\u8bc4\u5206"
+            }, {
+                field: "sourceType",
+                title: "\u65b0\u589e\u65b9\u5f0f",
+                formatter: function(value) {
+                    return formatSourceType(value);
+                }
+            }, {
+                field: "autoFillStatus",
+                title: "\u8865\u5168\u72b6\u6001",
+                formatter: function(value) {
+                    return formatAutoFillStatus(value);
+                }
+            }, {
+                field: "publishStatus",
+                title: "\u53d1\u5e03\u72b6\u6001",
+                formatter: function(value) {
+                    return formatPublishStatus(value);
+                }
+            }, {
+                field: "recommendStatus",
+                title: "\u63a8\u8350",
+                formatter: function(value) {
+                    return formatRecommendStatus(value);
+                }
+            }, {
+                field: "updateTime",
+                title: "\u66f4\u65b0\u65f6\u95f4"
+            }, {
+                title: "\u64cd\u4f5c",
+                align: "center",
+                formatter: function(value, row) {
+                    var actions = [];
+                    actions.push('<a class="btn btn-success btn-xs ' + editFlag + '" href="javascript:void(0)" onclick="$.operate.edit(\'' + row.gameId + '\')"><i class="fa fa-edit"></i>\u7f16\u8f91</a> ');
+                    actions.push('<a class="btn btn-info btn-xs ' + editFlag + '" href="javascript:void(0)" onclick="openFillRecord(' + row.gameId + ')"><i class="fa fa-files-o"></i>\u8865\u5168\u8bb0\u5f55</a> ');
+                    if (row.autoFillStatus === "pending_confirm" || row.autoFillStatus === "scraped" || row.autoFillStatus === "pending") {
+                        actions.push('<a class="btn btn-warning btn-xs ' + editFlag + '" href="javascript:void(0)" onclick="confirmFill(' + row.gameId + ')"><i class="fa fa-check"></i>\u4eba\u5de5\u786e\u8ba4</a> ');
+                    } else if (row.autoFillStatus === "confirmed") {
+                        actions.push('<span class="btn btn-default btn-xs disabled"><i class="fa fa-check-circle"></i>\u5df2\u786e\u8ba4</span> ');
+                    }
+                    actions.push('<a class="btn btn-default btn-xs ' + editFlag + '" href="javascript:void(0)" onclick="requeueFill(' + row.gameId + ')"><i class="fa fa-refresh"></i>\u91cd\u65b0\u8865\u5168</a> ');
+                    if (row.autoFillStatus === "pending_confirm" || row.sourceType === "site_scrape") {
+                        actions.push('<a class="btn btn-primary btn-xs ' + editFlag + '" href="javascript:void(0)" onclick="openPreview(' + row.gameId + ')"><i class="fa fa-mobile"></i>\u524d\u7aef\u9884\u89c8</a> ');
+                    }
+                    if (row.publishStatus === "published") {
+                        actions.push('<a class="btn btn-danger btn-xs ' + editFlag + '" href="javascript:void(0)" onclick="offlineGame(' + row.gameId + ')"><i class="fa fa-arrow-down"></i>\u4e0b\u67b6</a> ');
+                    } else {
+                        actions.push('<a class="btn btn-primary btn-xs ' + editFlag + '" href="javascript:void(0)" onclick="publishGame(' + row.gameId + ')"><i class="fa fa-arrow-up"></i>\u4e0a\u67b6</a> ');
+                    }
+                    if (row.recommendStatus === "0") {
+                        actions.push('<a class="btn btn-default btn-xs ' + editFlag + '" href="javascript:void(0)" onclick="toggleRecommend(' + row.gameId + ', 1)"><i class="fa fa-star-o"></i>\u53d6\u6d88\u63a8\u8350</a> ');
+                    } else {
+                        actions.push('<a class="btn btn-warning btn-xs ' + editFlag + '" href="javascript:void(0)" onclick="toggleRecommend(' + row.gameId + ', 0)"><i class="fa fa-star"></i>\u8bbe\u4e3a\u63a8\u8350</a> ');
+                    }
+                    actions.push('<a class="btn btn-danger btn-xs ' + removeFlag + '" href="javascript:void(0)" onclick="$.operate.remove(\'' + row.gameId + '\')"><i class="fa fa-remove"></i>\u5220\u9664</a>');
+                    return actions.join("");
+                }
+            }]
+        };
+        $.table.init(options);
+    });
+</script>
+</body>
+</html>

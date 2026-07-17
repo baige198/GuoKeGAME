@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:include="include :: header('&#x65B0;&#x589E;&#x699C;&#x5355;&#x6761;&#x76EE;')" />
+</head>
+<body class="white-bg">
+<div class="wrapper wrapper-content animated fadeInRight ibox-content">
+    <form class="form-horizontal m" id="form-ranking-entry-add">
+        <div class="form-group">
+            <label class="col-sm-3 control-label is-required">&#x6240;&#x5C5E;&#x699C;&#x5355;&#xFF1A;</label>
+            <div class="col-sm-8">
+                <select name="boardId" class="form-control" required>
+                    <option value="">&#x8BF7;&#x9009;&#x62E9;&#x699C;&#x5355;</option>
+                    <option th:each="board : ${boards}" th:value="${board.boardId}" th:text="${board.boardName}" th:selected="${selectedBoardId != null and selectedBoardId == board.boardId}"></option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label is-required">&#x6E38;&#x620F;&#xFF1A;</label>
+            <div class="col-sm-8">
+                <select name="gameId" class="form-control" required>
+                    <option value="">&#x8BF7;&#x9009;&#x62E9;&#x6E38;&#x620F;</option>
+                    <option th:each="game : ${games}" th:value="${game.gameId}" th:text="|${game.gameId} - ${game.gameName}|"></option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label is-required">&#x6392;&#x540D;&#xFF1A;</label>
+            <div class="col-sm-8">
+                <input name="rankNo" class="form-control" type="number" min="1" value="1" required>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x8BC4;&#x5206;&#xFF1A;</label>
+            <div class="col-sm-8">
+                <input name="score" class="form-control" type="number" step="0.1">
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x6743;&#x91CD;&#xFF1A;</label>
+            <div class="col-sm-8">
+                <input name="manualWeight" class="form-control" type="number" value="0">
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x5C55;&#x793A;&#x5C01;&#x9762;&#x5730;&#x5740;&#xFF1A;</label>
+            <div class="col-sm-8">
+                <input name="displayCoverUrl" class="form-control" type="text">
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x5C55;&#x793A;&#x573A;&#x666F;&#xFF1A;</label>
+            <div class="col-sm-8">
+                <select name="displayScene" class="form-control">
+                    <option value="main">&#x4E3B;&#x699C;&#x663E;&#x793A;</option>
+                    <option value="upcoming">&#x6F5C;&#x529B;&#x65B0;&#x661F;&#x9884;&#x544A;</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x751F;&#x6548;&#x65F6;&#x95F4;&#xFF1A;</label>
+            <div class="col-sm-8">
+                <input name="effectiveAt" class="form-control" type="text" placeholder="YYYY-MM-DD HH:mm:ss">
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x72B6;&#x6001;&#xFF1A;</label>
+            <div class="col-sm-8">
+                <select name="status" class="form-control">
+                    <option value="0">&#x542F;&#x7528;</option>
+                    <option value="1">&#x505C;&#x7528;</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="col-sm-3 control-label">&#x63A8;&#x8350;&#x8BED;&#xFF1A;</label>
+            <div class="col-sm-8">
+                <textarea name="recommendText" class="form-control"></textarea>
+            </div>
+        </div>
+    </form>
+</div>
+<th:block th:include="include :: footer" />
+<script>
+    var prefix = ctx + "gk/rankingEntry";
+    $("#form-ranking-entry-add").validate({ focusCleanup: true });
+    function submitHandler() {
+        if ($.validate.form()) {
+            $.operate.save(prefix + "/add", $("#form-ranking-entry-add").serialize());
+        }
+    }
+</script>
+</body>
+</html>

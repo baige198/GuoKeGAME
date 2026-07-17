@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh" xmlns:th="http://www.thymeleaf.org" xmlns:shiro="http://www.pollix.at/thymeleaf/shiro">
+<head>
+    <th:block th:include="include :: header('下载单页')" />
+</head>
+<body class="gray-bg">
+<div class="container-div">
+    <div class="row">
+        <div class="col-sm-12 search-collapse">
+            <form id="download-hub-form">
+                <div class="select-list">
+                    <ul>
+                        <li>平台：<input type="text" name="platform" placeholder="android / web / windows"/></li>
+                        <li>渠道：<input type="text" name="channel" placeholder="stable / beta / preview"/></li>
+                        <li>
+                            状态：
+                            <select name="status">
+                                <option value="">全部</option>
+                                <option value="0">启用</option>
+                                <option value="1">停用</option>
+                            </select>
+                        </li>
+                        <li>
+                            <a class="btn btn-primary btn-rounded btn-sm" onclick="$.table.search()"><i class="fa fa-search"></i>&nbsp;搜索</a>
+                            <a class="btn btn-warning btn-rounded btn-sm" onclick="$.form.reset()"><i class="fa fa-refresh"></i>&nbsp;重置</a>
+                        </li>
+                    </ul>
+                </div>
+            </form>
+        </div>
+
+        <div class="btn-group-sm" id="toolbar" role="group">
+            <a class="btn btn-success" onclick="$.operate.add()" shiro:hasPermission="gk:downloadHub:add"><i class="fa fa-plus"></i> 新增版本</a>
+            <a class="btn btn-primary single disabled" onclick="$.operate.edit()" shiro:hasPermission="gk:downloadHub:edit"><i class="fa fa-edit"></i> 编辑</a>
+            <a class="btn btn-danger multiple disabled" onclick="$.operate.removeAll()" shiro:hasPermission="gk:downloadHub:remove"><i class="fa fa-remove"></i> 删除</a>
+            <a class="btn btn-info" onclick="openDownloadHubPreview()"><i class="fa fa-eye"></i> 前台预览</a>
+        </div>
+
+        <div class="col-sm-12 select-table table-striped">
+            <table id="bootstrap-table"></table>
+        </div>
+    </div>
+</div>
+
+<th:block th:include="include :: footer" />
+<script th:inline="javascript">
+    var editFlag = [[${@permission.hasPermi('gk:downloadHub:edit')}]];
+    var removeFlag = [[${@permission.hasPermi('gk:downloadHub:remove')}]];
+    var prefix = ctx + "gk/downloadHub";
+
+    function renderHubVisibility(value) {
+        return value === '1'
+            ? '<span class="label label-default">隐藏</span>'
+            : '<span class="label label-success">显示</span>';
+    }
+
+    function renderBoolean(value) {
+        return value === '0'
+            ? '<span class="label label-primary">是</span>'
+            : '<span class="label label-default">否</span>';
+    }
+
+    function openDownloadHubPreview() {
+        window.open(ctx + "download", "_blank");
+    }
+
+    $(function () {
+        var options = {
+            url: prefix + "/list",
+            createUrl: prefix + "/add",
+            updateUrl: prefix + "/edit/{id}",
+            removeUrl: prefix + "/remove",
+            modalName: "下载单页",
+            uniqueId: "clientVersionId",
+            columns: [{
+                checkbox: true
+            }, {
+                field: 'clientVersionId',
+                title: 'ID'
+            }, {
+                field: 'displayName',
+                title: '显示名称',
+                formatter: function (value, row) {
+                    return value || row.versionName || '--';
+                }
+            }, {
+                field: 'platform',
+                title: '平台'
+            }, {
+                field: 'channel',
+                title: '渠道'
+            }, {
+                field: 'versionName',
+                title: '版本名称'
+            }, {
+                field: 'versionCode',
+                title: '版本号'
+            }, {
+                field: 'sortOrder',
+                title: '排序'
+            }, {
+                field: 'showInDownloadHub',
+                title: '下载页显示',
+                formatter: function (value) {
+                    return renderHubVisibility(value);
+                }
+            }, {
+                field: 'isCurrent',
+                title: '当前推荐',
+                formatter: function (value) {
+                    return renderBoolean(value);
+                }
+            }, {
+                field: 'status',
+                title: '状态',
+                formatter: function (value) {
+                    return value === '0'
+                        ? '<span class="label label-primary">启用</span>'
+                        : '<span class="label label-default">停用</span>';
+                }
+            }, {
+                title: '操作',
+                align: 'center',
+                formatter: function (value, row) {
+                    var actions = [];
+                    actions.push('<a class="btn btn-success btn-xs ' + editFlag + '" href="javascript:void(0)" onclick="$.operate.edit(' + row.clientVersionId + ')"><i class="fa fa-edit"></i>编辑</a> ');
+                    actions.push('<a class="btn btn-danger btn-xs ' + removeFlag + '" href="javascript:void(0)" onclick="$.operate.remove(' + row.clientVersionId + ')"><i class="fa fa-remove"></i>删除</a>');
+                    return actions.join('');
+                }
+            }]
+        };
+        $.table.init(options);
+    });
+</script>
+</body>
+</html>
