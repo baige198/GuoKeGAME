@@ -1,49 +1,184 @@
-# Roadmap
+# GuoKe GAME 开发历程与路线图
 
-The roadmap reflects the state reviewed on **2026-07-17**. It is directional,
-not a promise of release dates.
+本路线图基于 **2026 年 7 月 17 日** 仓库状态整理。已完成部分描述真实演进，未来部分表示优先级方向，不构成发布日期或兼容性承诺。
 
-## Completed foundation
+## 1. 已完成的开发历程
 
-- RuoYi-based operator console and role/permission system;
-- game/application content, category, version and resource models;
-- single and batch scraping with source-specific normalization;
-- ranking, banners, splash screens, notices and client version management;
-- public H5 and uni-app client APIs;
-- account, profile, favorites, library, check-in and messages;
-- download metadata and native download task interactions;
-- optional netdisk parser and login helper;
-- open-source documentation, secret exclusions and repository CI.
+### 2026-03-19：RuoYi 项目基线
 
-## Near term
+- 建立 RuoYi 数据库、后台用户、角色、菜单、日志和定时任务基础；
+- 确立 Java 8、Spring Boot、Shiro、MyBatis、Druid 和 Thymeleaf 技术路线；
+- 为果壳业务模块预留后台菜单、API 和数据扩展位置。
 
-- [ ] Consolidate SQL migrations into a documented, deterministic order.
-- [ ] Add service-level tests for authentication, content publishing and user library state.
-- [ ] Add parser fixtures and regression tests for each supported source.
-- [ ] Replace remaining historical single-file H5 code with maintainable modules.
-- [ ] Add Docker Compose for MySQL, backend and optional parser development.
-- [ ] Add API examples and an OpenAPI export suitable for client generation.
+**验收结果**：基础后台可登录，系统管理和权限框架可用。
 
-## Medium term
+### 2026-04-17 ～ 2026-04-18：内容领域和采集骨架
 
-- [ ] Add idempotent scrape jobs, retry policies and per-source rate limits.
-- [ ] Add object-storage abstraction and image processing queues.
-- [ ] Improve audit logs for remote operations and download-policy changes.
-- [ ] Add metrics, health dashboards and alerting hooks.
-- [ ] Improve accessibility and responsive checks for H5 and APP pages.
-- [ ] Add release automation for backend artifacts and H5 packages.
+- 建立游戏、分类、版本、下载来源、资源和发布状态模型；
+- 增加多分类补丁和果壳运营菜单；
+- 完成单条采集、批量采集、来源站点和任务数据结构；
+- 将内容录入、采集、审核和上架放入同一后台流程。
 
-## Long term
+**验收结果**：后台可以管理内容并创建批量采集任务。
 
-- [ ] Modularize content, user, scraper and download domains.
-- [ ] Support pluggable source adapters with explicit capability metadata.
-- [ ] Add localization and region-specific content policy controls.
-- [ ] Provide a documented upgrade path from Java 8 / Spring Boot 2.
+### 2026-04-19：前台 API、推荐与榜单
 
-## Non-goals
+- 建立 H5/客户端所需的公开内容 API；
+- 增加榜单、榜单条目、排名、权重和展示场景；
+- 增加内容推荐、上下架和种子数据；
+- 打通后台内容数据到前台展示的第一条完整链路。
 
-- distributing copyrighted games or commercial application packages;
-- bypassing provider security, paywalls or access controls;
-- bundling private cookies, API credentials or signing certificates;
-- promising permanent compatibility with third-party page structures.
+**验收结果**：前台可以读取内容和榜单，后台可以控制排序与发布。
 
+### 2026-04-21 ～ 2026-04-25：远程运营与下载中心
+
+- 增加启动图、公告、远程运营配置和菜单；
+- 建立下载单页、下载策略、二维码和消息管理；
+- 扩展用户、版本和下载资源的运营入口；
+- 形成内容之外的日常运营控制面。
+
+**验收结果**：常用运营配置不再依赖修改 H5 源码。
+
+### 2026-06-26 ～ 2026-06-28：数据质量、访问统计和 APP 内容池
+
+- 增加启动图配置、来源站点种子和前台访问统计；
+- 建立独立 APP 分类、APP 内容、APP Banner 和采集记录；
+- 增加 APP 下载地址补全和远程图片处理；
+- 开始区分传统 H5 内容域与 APP 内容池的运营需求。
+
+**验收结果**：后台具备面向 APP 的独立内容和轮播管理能力。
+
+### 2026-06-28 ～ 2026-07-01：uni-app 客户端与三端打通
+
+- 完成启动、首页、排行/分类、游戏库、个人中心和搜索；
+- 完成游戏详情、注册登录、资料编辑、账号安全、隐私、通知和关于页；
+- 建立客户端 `services/`、`utils/`、运行时 API 配置和登录会话；
+- 联调后台用户、收藏、游戏库、内容详情和远程运营接口；
+- 优化 H5 内容质量、详情展示和采集字段清洗。
+
+**验收结果**：H5、APP 和后台可以围绕同一数据库协作运行。
+
+### 2026-06-30 ～ 2026-07-01：部署稳定化
+
+- 整理全量重部署、数据库备份和发布包流程；
+- 明确 Maven 多模块构建必须使用 `-am`；
+- 增加安全重置脚本和采集质量补丁；
+- 验证 MySQL、后端 JAR、H5 静态资源和 APP 下载页的部署路径。
+
+**验收结果**：具备可重复的本地构建和服务器重部署路径。
+
+### 2026-07-17：开源基线
+
+- 移除或忽略数据库密码、Cookie、证书、签名、日志、备份和构建产物；
+- 增加 MIT 许可证、第三方声明、安全策略、行为准则和贡献指南；
+- 增加公开仓库检查脚本、GitHub 模板和 CI；
+- 重写项目介绍、三端功能、部署指南和免责声明；
+- 补齐 H5 PC、H5 Mobile、APP 和管理后台四类项目截图。
+
+**验收结果**：仓库达到可公开阅读、可本地运行、可参与贡献的开源基线。
+
+## 2. 当前能力边界
+
+当前版本已经具备：
+
+- RuoYi 运营后台和权限体系；
+- 游戏/应用内容、分类、版本、资源和发布模型；
+- 多来源单条与批量采集、任务进度和来源清洗；
+- 榜单、推荐、启动图、Banner、公告、友情链接和客户端版本；
+- H5 桌面/移动端和 uni-app 客户端；
+- 用户、资料、收藏、游戏库、消息、隐私和账号安全；
+- 下载元数据、下载页和原生下载任务交互；
+- 可选网盘解析与登录辅助工具。
+
+当前仍存在的工程化短板：
+
+- SQL 补丁数量较多，尚未迁移到统一迁移框架；
+- 后端和采集适配器的自动化测试覆盖不足；
+- 历史 H5 仍有单文件体量较大的维护成本；
+- APP 内容域和传统游戏内容域仍需进一步统一；
+- 部分第三方来源结构变化会导致适配器失效；
+- 容器化、可观测性和自动发布仍不完整。
+
+## 3. 近期优先级
+
+### P0：可重复安装与数据安全
+
+- [ ] 将全量 SQL 整理为明确的基线 + 增量迁移；
+- [ ] 增加数据库版本表和迁移执行记录；
+- [ ] 提供最小化、无第三方内容的演示数据；
+- [ ] 增加备份恢复演练脚本和升级前检查；
+- [ ] 完善敏感信息扫描和公开仓库检查规则。
+
+**完成标准**：新贡献者可以按照一份命令清单完成空库安装；升级脚本不会依赖人工猜测顺序。
+
+### P0：核心链路自动化测试
+
+- [ ] 登录、注册、Token、资料和账号状态测试；
+- [ ] 内容发布、上下架、详情和榜单测试；
+- [ ] 收藏、游戏库和下载元数据测试；
+- [ ] 批量采集任务状态、重试和失败原因测试；
+- [ ] H5/APP 关键页面冒烟测试。
+
+**完成标准**：Pull Request 可以自动验证登录、内容、榜单和客户端首页等主链路。
+
+### P1：内容模型统一
+
+- [ ] 明确 `gk_game` 与 `gk_app_content` 的职责和映射；
+- [ ] 统一 H5/APP 详情、分类、图片和版本字段；
+- [ ] 增加内容同步和冲突处理策略；
+- [ ] 为游戏、软件和其他内容类型定义清晰能力矩阵。
+
+**完成标准**：同一内容在后台、H5 和 APP 中使用稳定 ID 与一致字段，不再依赖临时转换。
+
+### P1：采集适配器治理
+
+- [ ] 抽象可插拔来源适配器接口；
+- [ ] 增加来源能力、授权要求、限速和字段覆盖说明；
+- [ ] 为每个适配器提供脱敏 HTML Fixture；
+- [ ] 增加幂等任务、重试、退避和单站点并发限制；
+- [ ] 对失败字段提供可回放的诊断信息。
+
+**完成标准**：第三方页面变动时，可以用 Fixture 快速定位并修复，不需要直接依赖线上页面调试。
+
+## 4. 中期方向
+
+### 客户端体验
+
+- [ ] 拆分历史 H5 单文件并建立可复用组件；
+- [ ] 完善空状态、错误状态、弱网和离线缓存；
+- [ ] 提升无障碍、键盘操作和响应式测试；
+- [ ] 完善 APP 下载、暂停/恢复、安装与升级验证；
+- [ ] 增加国际化和主题能力。
+
+### 资源与分发
+
+- [ ] 抽象本地文件、对象存储和 CDN；
+- [ ] 增加图片压缩、缩略图和异步处理队列；
+- [ ] 完善下载策略、镜像源、健康检查和失败切换；
+- [ ] 增加资源授权、有效期和审计字段。
+
+### 运维与可观测性
+
+- [ ] 提供 Docker Compose 开发环境；
+- [ ] 增加健康检查、指标、链路日志和告警钩子；
+- [ ] 提供后端 JAR、H5 和 APP 元数据的发布自动化；
+- [ ] 增加数据库、上传目录和配置的灾难恢复文档。
+
+## 5. 长期方向
+
+- [ ] 将内容、用户、采集、运营和下载拆分为更清晰的领域模块；
+- [ ] 提供正式的 OpenAPI 导出和客户端生成；
+- [ ] 支持更多合法来源适配器和能力声明；
+- [ ] 增加区域化内容政策和合规控制；
+- [ ] 评估从 Java 8 / Spring Boot 2 升级的兼容路线；
+- [ ] 建立稳定版本、升级指南和长期维护策略。
+
+## 6. 明确不做的事情
+
+- 不提供或托管盗版、破解、付费绕过或未授权商业资源；
+- 不提供绕过登录、付费墙、验证码或访问控制的能力；
+- 不在仓库内打包第三方 Cookie、账号、Token、签名和私钥；
+- 不承诺第三方来源页面或接口永久兼容；
+- 不为任何利用本项目进行的违法传播、销售或侵权行为背书。
+
+欢迎在提出 Feature Request 时引用本路线图，并说明要解决的用户问题、影响模块、数据迁移和验收标准。

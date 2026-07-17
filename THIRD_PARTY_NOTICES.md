@@ -1,32 +1,58 @@
-# Third-party notices
+# 第三方组件与内容声明
 
-GuoKe GAME includes or extends third-party open-source software. Their original
-copyright notices and license files remain authoritative.
+GuoKe GAME 包含或扩展了第三方开源软件。第三方项目原始许可证、版权声明和 NOTICE 文件始终具有优先效力；本仓库的 MIT License 只覆盖作者和贡献者有权授权的项目自有代码。
 
 ## RuoYi
 
-The backend is derived from RuoYi 4.8.3 and retains the upstream MIT license at:
+后端基于 RuoYi 4.8.3 进行二次开发，并保留上游 MIT 许可证：
 
-`01_backend_admin_h5/backend/RuoYi/LICENSE`
+```text
+01_backend_admin_h5/backend/RuoYi/LICENSE
+```
 
 Copyright (c) 2018 RuoYi.
 
 ## Netdisk Fast Download
 
-The optional parser sidecar under
-`01_backend_admin_h5/backend/RuoYi/tools/netdisk-fast-download` retains its MIT
-license and upstream copyright notice.
+可选解析 sidecar 位于：
+
+```text
+01_backend_admin_h5/backend/RuoYi/tools/netdisk-fast-download
+```
+
+该组件保留其原始 MIT 许可证和上游版权声明。
 
 Copyright (c) 2023 qaiu.
 
-## Package dependencies and bundled assets
+## Java、npm、浏览器与字体依赖
 
-Java, npm, browser and font dependencies remain governed by their respective
-licenses. Distribution builds should preserve the notices required by those
-projects.
+Java、Maven、npm、浏览器运行时、字体、图标和其他依赖继续受各自许可证约束。发布二进制文件、APP、Docker 镜像或安装包时，分发者必须保留对应许可证要求的版权和 NOTICE 信息。
 
-Game names, screenshots, artwork, software icons, source-site content, download
-links and trademarks are not relicensed by the repository MIT license. They
-remain the property of their respective owners. Operators are responsible for
-obtaining authorization and complying with applicable law and platform terms.
+## 游戏、软件与来源站内容
 
+以下内容不会因为出现在仓库代码、数据库字段、测试、截图或运行界面中而被 MIT License 重新授权：
+
+- 游戏和软件名称；
+- 封面、截图、图标、字体和美术素材；
+- 商标、Logo 和品牌标识；
+- 来源站文章、描述、评分、下载链接和其他数据；
+- 商业软件包、安装包、破解内容或账号数据。
+
+上述内容的权利归各自权利人所有。公开仓库中的项目预览图仅用于说明软件界面和技术实现，不代表项目作者拥有图中所有第三方内容，也不构成商业授权。
+
+## 采集逻辑与来源适配器
+
+项目中的采集流程、字段解析和来源适配器仅用于学习、研究、技术交流和合法授权场景。部署者和贡献者必须：
+
+- 遵守适用法律、目标网站服务条款和 robots 规则；
+- 只访问和处理自己有权使用的数据；
+- 不绕过登录、付费墙、验证码或安全控制；
+- 不提交或传播真实 Cookie、Token、账号和授权后内容；
+- 配置合理的限速、超时、缓存、失败降级和审计；
+- 对采集、存储、展示和下载分发行为自行完成合规评估。
+
+## 禁止用途与责任边界
+
+严禁利用本项目进行牟利传播、二次销售、倒卖、贩卖、侵权分发、破解、账号窃取、个人信息收集或其他违法行为。
+
+任何个人或组织基于本项目进行的部署、修改、数据导入、内容展示、下载分发、商业经营或违法使用，均由实际行为人自行承担责任；在适用法律允许的范围内，与本开源项目作者及贡献者无关。作者不对第三方来源内容的真实性、授权状态、持续可用性、接口兼容性或使用后果作任何保证。
